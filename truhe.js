@@ -358,10 +358,10 @@ css.textContent = `
 .xt-pille:focus-visible{outline:3px solid #FFE34D;outline-offset:2px}
 .xt-pille .xt-mini{flex:none;width:20px;height:20px}
 .xt-pille.xt-z{animation:xtHuepf 3.2s ease-in-out infinite}
-.xt-pille.xt-z::after{content:"";position:absolute;inset:-3px;border-radius:18px;animation:xtGlow 3.2s ease-out infinite;pointer-events:none}
+.xt-pille.xt-z::after{content:"";position:absolute;inset:-3px;border-radius:18px;box-shadow:0 0 0 3px rgba(255,214,60,.65);opacity:0;animation:xtGlow 3.2s ease-out infinite;pointer-events:none}
 .xt-p-ok{position:absolute;right:-4px;top:-5px;width:15px;height:15px;border-radius:50%;background:#14B87A;color:#fff;font:800 10px/15px system-ui;text-align:center}
 @keyframes xtHuepf{0%,70%,100%{transform:translateY(0)}76%{transform:translateY(-4px)}82%{transform:translateY(0)}88%{transform:translateY(-2px)}}
-@keyframes xtGlow{0%,60%{box-shadow:0 0 0 0 rgba(255,214,60,.65)}90%,100%{box-shadow:0 0 0 7px rgba(255,214,60,0)}}
+@keyframes xtGlow{0%,60%{opacity:0;transform:scale(1)}64%{opacity:1;transform:scale(1)}90%,100%{opacity:0;transform:scale(1.25)}}
 .xt-pw-quer{display:none}
 @media (max-width:440px){.ap-chips .xt-p-kopf .xt-p-t{display:none}.xt-p-kopf{padding:0;width:32px;justify-content:center}}
 /* Sehr schmale Handys: die Zeile «Dein Tag» etwas enger setzen, damit die Pille ohne Umbruch Platz hat */

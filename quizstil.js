@@ -42,7 +42,7 @@ ${A} > .card #toExplain{all:unset;box-sizing:border-box;display:flex!important;a
   background:rgba(30,20,96,.78)!important;border:2px solid rgba(255,255,255,.28)!important;color:#fff!important;font:800 15px/1.2 "Lexend","Fredoka",system-ui,sans-serif!important;text-align:center}
 ${A} > .card .feedback .row{display:flex!important;gap:8px!important;width:100%}
 /* ---- Fortschritt oben: Balken der Hauptseite bleibt, nur in Qeels-Gelb ---- */
-${A} > .qtop .bar > i,${A} > .bar.dubar > i:not(.gegbar){background:linear-gradient(90deg,#FFE27A,#FFC21F)!important}
+${A} > .qtop .bar > i,${A} > .bar.dubar > i:not(.gegbar){background:linear-gradient(90deg,#FFE27A,#FFC21F)!important;animation:none!important}   /* ohne Streifen: deren Bewegung lief sonst unsichtbar weiter (jedes Bild neu berechnet) */
 ${A} > .bar.dubar{height:8px!important;border-radius:999px!important;background:rgba(30,20,96,.55)!important;border:1px solid rgba(255,255,255,.25)!important;overflow:hidden;position:relative}
 ${A} > .bar.dubar > i.gegbar{background:rgba(255,95,162,.8)!important}
 /* ---- Duell: Spielerkärtchen wie in Qeels ---- */

@@ -641,14 +641,14 @@ function grussLage(k, ton){
     const L = lg.getBoundingClientRect(), G = gr.getBoundingClientRect();
     const fw = k.offsetWidth || 40, fh = k.offsetHeight || 40, tw = ton.offsetWidth || 40, th = ton.offsetHeight || 40;
     const cy = L.top + L.height / 2, fx = L.left - fw - 6, tx = fx - tw - 6;
-    const tpos = (x, y) => { const l = Math.round(x - bx + ox) + "px", t = Math.round(y - by + oy) + "px"; if(ton.style.left !== l) ton.style.left = l; if(ton.style.top !== t) ton.style.top = t; ton.style.visibility = ""; ton.classList.remove("unten"); };
+    const tpos = (x, y) => { const l = Math.round(x - bx + ox) + "px", t = Math.round(y - by + oy) + "px"; if(ton.style.left !== l) ton.style.left = l; if(ton.style.top !== t) ton.style.top = t; if(ton.style.visibility) ton.style.visibility = ""; if(ton.classList.contains("unten")) ton.classList.remove("unten"); };   /* nur ändern, was nötig ist: sonst meldet der Beobachter unten jede Runde eine Änderung (Endlosschleife, 30 Mal pro Sekunde) */
     if(tx - G.left >= 96){
       pos(fx, cy - fh / 2); tpos(tx, cy - th / 2);
-      gr.style.setProperty("--ep-gfrei", Math.max(0, Math.round(G.right - tx + 8)) + "px");
+      { const v = Math.max(0, Math.round(G.right - tx + 8)) + "px"; if(gr.style.getPropertyValue("--ep-gfrei") !== v) gr.style.setProperty("--ep-gfrei", v); }
     } else {
       /* sehr schmal: beide klein unter das Logo, rechtsbündig */
       pos(L.right - fw, L.bottom + 4); tpos(L.right - fw - tw - 6, L.bottom + 4 + (fh - th) / 2);
-      gr.style.setProperty("--ep-gfrei", Math.max(0, Math.round(G.right - L.left + 8)) + "px");
+      { const v = Math.max(0, Math.round(G.right - L.left + 8)) + "px"; if(gr.style.getPropertyValue("--ep-gfrei") !== v) gr.style.setProperty("--ep-gfrei", v); }
     }
     k.style.visibility = "";
     if(!ton._epWacht){ ton._epWacht = true; try{ new MutationObserver(() => { clearTimeout(ton._epT); ton._epT = setTimeout(() => { try{ if(k.isConnected && ton.isConnected) grussLage(k, ton); }catch(e){} }, 30); }).observe(ton, {attributes:true, attributeFilter:["style","class"]}); }catch(e){} }
@@ -702,7 +702,7 @@ function welt(box, api){
         <label class="xui-schalter"><input type="checkbox" id="xuiNur" ${nur ? "checked" : ""}><span class="xui-sl" aria-hidden="true"></span>
           <span><b>Nur übersetzte Fragen</b><small>Im Quiz kommen nur Fragen, die es schon in deiner Sprache gibt. Gibt es zu einem Thema noch keine, kannst du auf Deutsch spielen.</small></span></label>
         <p class="xui-info">🔊 ${L === "de" ? "Vorlesen mit deutscher Stimme" : (stimme(L) ? "Vorlesen in deiner Sprache" : "Dieses Gerät hat keine Stimme in deiner Sprache, darum wird deutsch vorgelesen.")}</p>
-        <p class="xui-info">📚 Bibliothek, Abenteuer-Geschichten und lange Erklärtexte gibt es vorerst nur auf Deutsch.</p>
+        <p class="xui-info">📚 Abenteuer-Geschichten und die Anleitungen der Forscher-Aufträge gibt es vorerst nur auf Deutsch.</p>
       </section>`;
     box.querySelectorAll(".xui-karte").forEach(b => b.onclick = () => { const l = b.dataset.l; if(ZU[l]){ api.ton("klick"); b.classList.remove("wackel"); void b.offsetWidth; b.classList.add("wackel"); return; } if(l !== L) setze(l); else api.ton("klick"); });
     const cb = box.querySelector("#xuiNur"); if(cb) cb.onchange = () => { LS.set(K.nur, cb.checked); api.ton("klick"); };

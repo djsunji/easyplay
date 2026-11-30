@@ -284,6 +284,7 @@ body.ep-app .apf::before{content:"";position:absolute;inset:0;border-radius:inhe
 body.ep-app .apf:nth-child(2n)::before{animation-delay:2s}body.ep-app .apf:nth-child(3n)::before{animation-delay:4s}body.ep-app .apf:nth-child(5n)::before{animation-delay:6s}
 body.ep-app .apf:is(.f-lila,.f-gold,.f-navy,.f-blau,.f-pink,.f-orange,.f-teal,.f-gruen){background-size:170% 170%!important;animation:xkFluss 12s ease-in-out infinite alternate}
 body.ep-app .ap-stats>*{background-size:170% 170%!important;animation:xkFluss 12s ease-in-out infinite alternate}
+body.ep-app .apf.ap-bibk{animation:none!important}   /* Glanz-Kachel verdeckt den Verlauf, die Bewegung kostete trotzdem jedes Bild */
 body.ep-app .apf .apico,body.ep-app .ap-zwei .apf>svg:first-child{animation:xkSchweb 4s ease-in-out infinite}
 body.ep-app .apf:active{transform:scale(.97)}
 /* Profil: Entdecken als farbige ganze Zeile, Symbole in farbigen Kreisen */

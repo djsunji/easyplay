@@ -1086,7 +1086,7 @@ const Q = "html body #app h2.question";
 const RAND = "#3A2400";
 const css = document.createElement("style"); css.id = "ep-sprechblase-css";
 css.textContent = `
-${Q}{position:relative;isolation:isolate;overflow:visible;overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto;display:flex;align-items:center;justify-content:center;text-align:center;min-height:150px;background:linear-gradient(160deg,#FFEB85 0%,#FFD43B 50%,#F7B500 100%)!important;border:4px solid ${RAND}!important;border-radius:44px!important;padding:36px 44px!important;margin:12px 0 30px 176px!important;color:${RAND}!important;font-size:34px!important;line-height:1.2!important;text-shadow:none!important;box-shadow:6px 8px 0 ${RAND}!important}
+${Q}{position:relative;isolation:isolate;overflow:visible;overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto;hyphenate-limit-chars:10 4 4;-webkit-hyphenate-limit-before:4;-webkit-hyphenate-limit-after:4;display:flex;align-items:center;justify-content:center;text-align:center;min-height:150px;background:linear-gradient(160deg,#FFEB85 0%,#FFD43B 50%,#F7B500 100%)!important;border:4px solid ${RAND}!important;border-radius:44px!important;padding:36px 44px!important;margin:12px 0 30px 176px!important;color:${RAND}!important;font-size:34px!important;line-height:1.2!important;text-shadow:none!important;box-shadow:6px 8px 0 ${RAND}!important}
 /* Spitze: gedrehtes Quadrat mit dunklem Rand, zeigt zum Kopf */
 ${Q}::before{content:"";position:absolute;left:-23px;top:50%;width:40px;height:40px;margin-top:-20px;background:#FFD43B;border:4px solid ${RAND};border-right:0;border-top:0;border-radius:0 0 0 10px;transform:rotate(45deg);z-index:-1}
 ${Q}::after{display:none}
@@ -1818,7 +1818,7 @@ ${T} .ap-tag>.apf.k2-live .k2-info em{font:800 .64rem/1.15 Lexend,system-ui,sans
 ${T} .ap-tag>.apf.k2-live .k2-bar{display:block;width:100%;height:7px;border-radius:99px;background:rgba(20,10,60,.35);box-shadow:inset 0 1px 2px rgba(0,0,0,.35);overflow:hidden}
 ${T} .ap-tag>.apf.k2-live .k2-bar > i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#FFE15A,#FFB52E)}
 ${T} .ap-tag>.apf.k2-live.k2-neu::before{display:block!important;content:""!important;position:absolute;top:-6px;right:-4px;width:14px;height:14px;border-radius:50%;background:#FFE15A;box-shadow:0 0 0 3px #fff,0 0 12px #FFE15A;animation:k2puls 1.6s ease-in-out infinite;z-index:3}
-@keyframes k2puls{50%{transform:scale(1.25);box-shadow:0 0 0 3px #fff,0 0 22px #FFE15A}}
+@keyframes k2puls{50%{transform:scale(1.25)}}
 ${T} .ap-tag>.apf.k2-live{animation:k2ein .45s ease-out both}
 ${T} .ap-tag>.apf.k2-live:nth-child(2){animation-delay:.05s}${T} .ap-tag>.apf.k2-live:nth-child(3){animation-delay:.1s}
 @keyframes k2ein{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
@@ -2656,7 +2656,8 @@ ${A} .du2 details.du2-ein > summary .zus{color:#5D5C80!important}
         const img = k.querySelector("img.ep-gi, img.ep-welt-ic, .spr-m-ic img, img.ep-emo, img.ep-gimg, img[src*='img/grafik/'], img[src*='qeels-icons']");
         if(!img){ return; }
         k.dataset.wz = "1"; img.classList.add("ep-kic");
-        const t = k.querySelector("b, h3, strong"); if(t) t.classList.add("ep-kti");
+        /* Eltern-Bericht (.xel-karte): Titel ist die Überschrift h2, fett gedruckte Wörter im Satz sind kein Kachel-Titel */
+        const t = k.matches(".xel-karte") ? null : k.querySelector("b, h3, strong"); if(t) t.classList.add("ep-kti");
         const box = document.createElement("span"); box.className = "ep-wzbox"; box.setAttribute("aria-hidden", "true");
         const w = document.createElement("i"); w.className = "ep-wz"; w.style.backgroundImage = `url("${img.getAttribute("src")}")`;
         box.appendChild(w); k.appendChild(box);
