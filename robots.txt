@@ -67,6 +67,7 @@ User-agent: Slurp
 User-agent: YandexBot
 User-agent: Qwantbot
 User-agent: Ecosia
+User-agent: Mediapartners-Google
 Allow: /$
 Allow: /index.html
 Allow: /impressum.html
@@ -78,13 +79,15 @@ Allow: /*.js$
 Allow: /*.css$
 Allow: /googlec3047e1f115d7fd6.html
 Allow: /BingSiteAuth.xml
+Allow: /ads.txt
 Allow: /sitemap.xml
 Disallow: /
 
-# ---------- Alle anderen: gesperrt (ausser den Bestätigungsdateien von Google und Bing) ----------
+# ---------- Alle anderen: gesperrt (ausser den Bestätigungsdateien von Google und Bing und ads.txt) ----------
 User-agent: *
 Allow: /googlec3047e1f115d7fd6.html
 Allow: /BingSiteAuth.xml
+Allow: /ads.txt
 Disallow: /
 
 Sitemap: https://easyplay.ch/sitemap.xml
