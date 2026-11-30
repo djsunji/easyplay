@@ -60,7 +60,7 @@
     if(ZURUECK[ganz]) return zu(ZURUECK[ganz]);
     if(a === "entdecken"){ if(!teile[1]) return zu("x-entdecken"); return zu("x-" + teile[1]); }
     if(a === "themen"){
-      if(!teile[1]){ if(still){ S.screen = "home"; setTimeout(() => { try{ window.EP_NP_WAHL && window.EP_NP_WAHL(); }catch(e){} }, 0); } else { go("home"); try{ window.EP_NP_WAHL && window.EP_NP_WAHL(); }catch(e){} } return true; }
+      if(!teile[1]){ if(still){ S.screen = "home"; try{ if(window.EP_APP && EP_APP.an && EP_APP.an()) EP_APP.setTab("themen"); }catch(e){} setTimeout(() => { try{ window.EP_NP_WAHL && window.EP_NP_WAHL(); }catch(e){} }, 0); } else { try{ window.EP_NP_WAHL && window.EP_NP_WAHL(); if(window.EP_APP && EP_APP.an && EP_APP.an()) EP_APP.setTab("themen"); }catch(e){} go("home"); } return true; }   /* zuerst Bereichswahl merken, dann zeichnen (sonst zeigte «Zurück» aus einem Bereich die Startseite) */
       const b = BEREICHE.find(x => x.id === teile[1]); if(!b) return zu("home"); S.bereich = b;
       if(teile[2] === "geschichte") return zu("geschmenu");
       if(teile[2] === "schweizer-geschichte") return zu("chmenu");
