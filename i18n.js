@@ -873,6 +873,7 @@ window.EP_I18N = {
   fahne: l => fahne(l),
   name: l => INFO[l] ? INFO[l].name : l,
   titel: (t, l) => { const m = BIBT[l || L]; return (m && m.get(norm(t))) || null; },
+  seitenTitel: () => titel(),   /* adresse.js setzt den Seitentitel deutsch nach dem Zeichnen, danach gleich übersetzen (sonst blieb er deutsch, wenn sich nichts mehr änderte) */
   _uebersetzt: n => !!(n && (TXT.has(n) || ATT.has(n)))   /* für Tests: wurde dieser Knoten übersetzt? */
 };
 registrieren();

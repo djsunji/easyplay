@@ -88,10 +88,13 @@
   }
 
   let letzter = location.pathname, still = false;
+  /* Startseite «/» behält den Titel aus dem HTML (Suchmaschinen zeigen ihn als Titel), aus og:title, weil i18n.js nur den sichtbaren Titel übersetzt */
+  const START_TITEL = (document.querySelector('meta[property="og:title"]') || {}).content || "easyplay";
   function titel(){
     let t = ""; try{ const h = document.querySelector("#app h1"); t = h ? h.textContent.replace(/\s+/g, " ").trim() : "";
       if(S.screen === "home") t = ""; if(S.screen === "libbuch"){ const B = BUECHER.find(x => x.id === LIB.buch); if(B) t = B.titel; } }catch(e){}
-    document.title = t && !/^easyplay/i.test(t) ? t.slice(0, 70) + " · easyplay" : "easyplay";
+    document.title = t && !/^easyplay/i.test(t) ? t.slice(0, 70) + " · easyplay" : (location.pathname === "/" ? START_TITEL : "easyplay");
+    try{ window.EP_I18N && EP_I18N.seitenTitel && EP_I18N.seitenTitel(); }catch(e){}
   }
   function nachfuehren(){
     const p = pfad(); if(p == null){ titel(); return; }
