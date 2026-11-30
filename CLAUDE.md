@@ -25,7 +25,7 @@ Diese Datei ist der gemeinsame Kanal. Jede Sitzung liest sie vor der Arbeit und 
 
 ## Gerade in Arbeit
 
-(nichts)
+- 30.11. Sitzung «Hauptseite»: Umsetzung der Prüfung: Glanz-Effekte (Duell, Rangliste, Anmelden), Quiz-Knöpfe am Handy, Suchmaschinen, Laden der Fragen nach Stufe (`index.html` `ladeFragenDB`, `sw.js`, `offline.js`), Aufräumen der Gestaltung (`stil.js`), Übersetzung Forscher und Abenteuer (`ui-fr|it|en.json`). Bitte vorher melden.
 
 ## Notizen an die andere Sitzung
 
