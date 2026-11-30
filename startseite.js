@@ -266,11 +266,14 @@ window.answer = function(i){
 };
 
 /* ---------- Wusstest du? ---------- */
+let FAKT = {k:"", v:null};   /* einmal pro Tag, Stufe und Fragenstand rechnen (sonst bei jedem Zeichnen alle 129'000 Fragen durchsuchen) */
 function fakt(){
+  let k = ""; try{ k = heute() + "|" + (S.stufe || 1) + "|" + FRAGEN.length + "|" + ((S.extra || []).length); }catch(e){}
+  if(k && FAKT.k === k) return FAKT.v;
   const rnd = zufall("fakt-" + heute() + "-" + (S.stufe || 1));
   const alle = (typeof alleFragen === "function" ? alleFragen() : FRAGEN).filter(f => f && f.e && String(f.e).length > 40 && String(f.e).length < 170 && !f.img && THEMA[f.t]);
-  if(!alle.length) return null; const f = alle[Math.floor(rnd() * alle.length)];
-  return {text:String(f.e), t:f.t, name:THEMA[f.t].name};
+  let v = null; if(alle.length){ const f = alle[Math.floor(rnd() * alle.length)]; v = {text:String(f.e), t:f.t, name:THEMA[f.t].name}; }
+  FAKT = {k, v}; return v;
 }
 
 /* ---------- Gestaltung ---------- */

@@ -78,7 +78,7 @@ function titel(){
   const c = app.querySelector(".qtop .count"), q = card.querySelector("h2.question"); if(!c || !q) return;
   let el = card.querySelector(".qq-titel");
   if(!el){ el = document.createElement("span"); el.className = "qq-titel"; el.setAttribute("aria-hidden", "true"); q.before(el); }
-  const t = "🎯 " + c.textContent.trim(); if(el.textContent !== t) el.textContent = t;
+  const t = "🎯 " + c.textContent.trim(); if(el.__epT !== t){ el.textContent = t; el.__epT = t; }   /* nicht mit dem (übersetzten) Text vergleichen, sonst Schleife mit i18n.js */
 }
 
 /* Ganzes Kind auf Handy und iPad: Bild von img/kids/koepfe/<name> auf img/kids/<name> umstellen */

@@ -336,7 +336,7 @@ const EMO = {1:"🌱", 2:"🚀", 3:"🏅", 4:"🌍"};
 function gruss(){
   const b = document.querySelector("#app .ap-heute .ap-gruss > b"); if(!b) return;
   let n = ""; try{ n = (S.profil && S.profil.name) || ""; }catch(e){}
-  const t = n ? "Hoi " + n : "Hoi!"; if(b.textContent !== t) b.textContent = t;
+  const t = n ? "Hoi " + n : "Hoi!"; if(b.__epT !== t){ b.textContent = t; b.__epT = t; }   /* nicht mit dem (übersetzten) Text vergleichen, sonst Schleife mit i18n.js */
 }
 function heuteEinpassen(){
   const ap = document.querySelector("#app > .ap-heute"); if(!ap) return;
@@ -427,9 +427,24 @@ function scrollWaechter(){
   if(!passt){ try{ passt = kleinerMachen(); }catch(e){} }
   if(passt){ h.classList.add("af-fest"); if(scrollY) scrollTo(0, 0); } else if(y && scrollY !== y) scrollTo(0, y);
 }
+/* Stufenwahl: lange Bezeichnungen in anderen Sprachen («Tous les niveaux», «toutes les questions») so weit verkleinern,
+   dass sie ganz in ihren Knopf passen (vorher abgeschnitten) */
+function stufenEinpassen(){
+  document.querySelectorAll("#app .ap-stufen > button, #app .sbar .sbtns > button").forEach(btn => {
+    const cs = getComputedStyle(btn), frei = btn.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0) - 2;
+    btn.querySelectorAll(":scope > b, :scope > small").forEach(el => {
+      el.style.removeProperty("font-size"); el.style.removeProperty("white-space"); el.style.removeProperty("line-height");
+      if(frei > 20 && el.scrollWidth > frei){ const fs = parseFloat(getComputedStyle(el).fontSize) || 13, soll = Math.floor(fs * frei / el.scrollWidth * 10) / 10;
+        el.style.setProperty("font-size", Math.max(8, soll) + "px", "important");
+        /* sehr kleine Handys: auch mit 8 px zu lang, dann auf zwei Zeilen */
+        if(soll < 8){ el.style.setProperty("white-space", "normal", "important"); el.style.setProperty("line-height", "1.05", "important"); } }
+    });
+  });
+}
 function alles(){
   if(!app()) { document.documentElement.classList.remove("ep-af-lib", "af-fest"); return; }
   try{ gruss(); }catch(e){}
+  try{ stufenEinpassen(); }catch(e){}
   try{ themen(); }catch(e){}
   try{ libSperre(); }catch(e){}
   requestAnimationFrame(() => { try{ heuteEinpassen(); }catch(e){} try{ scrollWaechter(); }catch(e){} });

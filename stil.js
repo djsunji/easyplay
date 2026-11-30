@@ -307,7 +307,7 @@ function schalter(o){
 function rail(o){
   o.querySelectorAll(".rrail [data-erkl]").forEach(b => b.remove());
   o.querySelectorAll(".rrail [data-qart]").forEach(b => {
-    const sm = b.querySelector("small"); if(sm && sm.textContent !== "Erklärung") sm.textContent = "Erklärung";
+    const sm = b.querySelector("small"); if(sm && sm.__epT !== "Erklärung"){ sm.textContent = "Erklärung"; sm.__epT = "Erklärung"; }
     const bi = b.querySelector(".rbi"); if(!bi || bi.dataset.birne) return;
     bi.dataset.birne = "1"; bi.innerHTML = bi.querySelector("svg") || document.body.classList.contains("ep-app") ? BIRNE : "💡";
   });
@@ -1803,7 +1803,7 @@ document.head.appendChild(c); })();
       const d = info(b.dataset.x); let z = b.querySelector(".k2-info");
       if(d){ if(!z){ z = document.createElement("span"); z.className = "k2-info"; b.appendChild(z); }
         const html = `<em>${d.t}</em>${d.bar != null ? `<i class="k2-bar"><i style="width:${Math.round(Math.max(.04, d.bar) * 100)}%"></i></i>` : ""}`;
-        if(z.innerHTML !== html) z.innerHTML = html; b.classList.toggle("k2-neu", !!d.neu); }
+        if(z.__epH !== html){ z.innerHTML = html; z.__epH = html; } b.classList.toggle("k2-neu", !!d.neu); }   /* mit dem zuletzt Geschriebenen vergleichen: i18n.js übersetzt den Text, sonst Schleife */
     });
   }
   let t = 0; const los = () => { clearTimeout(t); t = setTimeout(machen, 40); };
@@ -3238,7 +3238,7 @@ html.ep-dfit,html.ep-dfit body{overflow:hidden!important;overscroll-behavior:non
     const j = an.querySelector(".tk-joker"); if(!j) return;
     const mz = j.querySelector(".tk-muenze"), b = j.querySelector("b"), s = j.querySelector("small");
     const neu = `<i>${mz ? mz.innerHTML : ""}</i><span><b>${b ? b.textContent : ""}</b>${s ? s.textContent : ""} · 1× pro Duell</span>`;
-    if(z.innerHTML !== neu) z.innerHTML = neu;
+    if(z.__epH !== neu){ z.innerHTML = neu; z.__epH = neu; }   /* nicht mit dem (übersetzten) Inhalt vergleichen, sonst Schleife mit i18n.js */
   }
   function passen(){
     const app = document.getElementById("app"); if(!app) return;
@@ -3686,10 +3686,11 @@ ${A} .rl-sinfo>.help{color:#3A2F72!important;background:#F7F4FF!important}
    Nach der Antwort steht auf allen Geräten darunter, von welchem Land die Flagge ist (auch in der grossen Ansicht).
    Name aus FLAGS, sonst aus dem Feld s der Fragen («Flagge Argentinien»), sonst Intl.DisplayNames. ===== */
 (function(){
-  let KARTE = null;
+  let KARTE = null, KARTE_N = -1;   /* neu, wenn Fragen nachgeladen wurden (zuerst die eigene Stufe, dann der Rest) */
   function name(k){
     try{ if(typeof FLAGS !== "undefined" && FLAGS[k]?.name) return FLAGS[k].name; }catch(e){}
-    if(!KARTE){ KARTE = {}; try{ FRAGEN.forEach(x => { if(x.img && x.img.startsWith("f:") && /^Flagge /.test(x.s||"")) KARTE[x.img.slice(2)] = x.s.slice(7).trim(); }); }catch(e){ KARTE = null; } }
+    let n = -1; try{ n = FRAGEN.length; }catch(e){}
+    if(!KARTE || KARTE_N !== n){ KARTE_N = n; KARTE = {}; try{ FRAGEN.forEach(x => { if(x.img && x.img.startsWith("f:") && /^Flagge /.test(x.s||"")) KARTE[x.img.slice(2)] = x.s.slice(7).trim(); }); }catch(e){ KARTE = null; } }
     if(KARTE && KARTE[k]) return KARTE[k];
     try{ if(/^[a-z]{2}$/.test(k)) return new Intl.DisplayNames(["de"], {type:"region"}).of(k.toUpperCase()); }catch(e){}
     return "";
