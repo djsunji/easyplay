@@ -75,7 +75,7 @@ html.ep-boot #epBoot{display:flex;position:fixed;inset:0;z-index:99999;flex-dire
 <link rel="preload" as="image" href="img/kinder.webp">
 <script>/* Versionsprüfung: Ist diese Seite älter als die veröffentlichte Version (alter Speicher, Browser-Cache,
    Homescreen-App), alles Alte löschen und einmal frisch laden. Höchstens einmal pro 10 Minuten. */
-window.EP_BUILD="ep-2026-11-30-04";
+window.EP_BUILD="ep-2026-11-30-05";
 (function(){ try{
   if(window.claude || window.EP_NATIV || !/^https?:$/.test(location.protocol)){ window.__epVer="ok"; return; }   /* App (alles eingebaut) und Vorschau: keine Prüfung */
   /* Prüft, ob auf dem Server eine neuere Version liegt. Läuft beim Laden UND jedes Mal, wenn die Seite
@@ -6157,9 +6157,83 @@ function texteBeiBedarf(){
   setInterval(pruefe, 600); pruefe();
   if(location.hash.includes("qeel=")) txIndex();
 }
+/* ================= Fragen nach Stufe (30.11.) =================
+   Beim Bau entsteht stufen/fragen-index.json mit den Fragen in Teilen je Stufe, dazu die Übersetzungen je Sprache und Stufe
+   (server/fragenstufen.js, im Dockerfile und in app/www-bauen.py). Geladen wird zuerst die gewählte Stufe: damit kann man
+   sofort spielen. Der Rest kommt im Hintergrund dazu (FRAGEN wird nur zweimal ersetzt). Erst wenn alles da ist, gilt
+   FRAGEN_DA (Links, Bibliothek-Adressen). Fehlt der Index (z. B. lokal ohne Bau), lädt ladeFragenDB wie bisher alle fragen-*.json.
+   i18n.js holt die Übersetzungen über dieselbe Warteschlange (window.EP_FRAGEN_STUFEN). */
+const FST = { idxP:null, warte:[], laeuft:0, nr:0, eigen:0, da:new Set(), aktiv:false, alleOk:null };
+FST.alleP = new Promise(ok=>{ FST.alleOk=ok; });   /* erfüllt, sobald alle Fragen da sind (FRAGEN_DA, auch auf dem alten Weg) */
+function fragenStufenIndex(){
+  if(!FST.idxP) FST.idxP = fetch("stufen/fragen-index.json", {cache:"no-cache"}).then(r=>r.ok?r.json():null)
+    .then(j=>j && j.de && Array.isArray(j.de["1"]) && j.de["1"].length ? j : null).catch(()=>null);
+  return FST.idxP;
+}
+function fragenEigeneStufe(){ if(!FST.eigen){ let s=1; try{ s=+S.stufe; }catch(e){} FST.eigen=[1,2,3].includes(s)?s:1; } return FST.eigen; }
+/* Gemeinsame Warteschlange für Deutsch und Übersetzungen: höchstens 4 Dateien gleichzeitig, kleinere prio zuerst.
+   Gibt das gelesene JSON zurück (oder null). Ein Fehler wird nach einer Sekunde noch einmal versucht. */
+function fragenTeil(url, prio){
+  return new Promise(ok=>{ FST.warte.push({url, prio:+prio||0, ok, n:FST.nr++, mal:0}); FST.warte.sort((a,b)=>a.prio-b.prio||a.n-b.n); fstWeiter(); });
+}
+function fstWeiter(){
+  while(FST.laeuft<4 && FST.warte.length){
+    const a=FST.warte.shift(); FST.laeuft++;
+    fetch(a.url).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{ FST.laeuft--;
+      if(j==null && !a.mal++){ setTimeout(()=>{ FST.warte.unshift(a); fstWeiter(); },1000); }
+      else a.ok(j);
+      fstWeiter(); });
+  }
+}
+window.EP_FRAGEN_STUFEN = { index:fragenStufenIndex, teil:fragenTeil, eigen:fragenEigeneStufe, da:l=>FST.da.has(+l), alle:()=>FST.alleP };
+const fstGueltig = f => f && f.t && f.q && Array.isArray(f.a) && f.a.length===4 && f.l>=1 && f.l<=3;
+function fstSauber(liste){ const out=[]; if(Array.isArray(liste)) for(const f of liste) if(fstGueltig(f)) out.push(frageOhneStrich(f)); return out; }
+/* Mehrere nach Nummer sortierte Listen zu einer zusammenführen (gleiche Reihenfolge wie in fragen-*.json) */
+function fstMischen(listen){
+  listen=listen.filter(l=>l.length); if(listen.length<2) return (listen[0]||[]).slice();
+  const out=[], pos=listen.map(()=>0);
+  for(;;){ let best=-1, bn=Infinity;
+    for(let k=0;k<listen.length;k++){ if(pos[k]>=listen[k].length) continue; const n=+listen[k][pos[k]].nr; const v=isFinite(n)?n:-1; if(best<0 || v<bn){ best=k; bn=v; } }
+    if(best<0) return out; out.push(listen[best][pos[best]++]); }
+}
+/* FRAGEN ersetzen: geladene Fragen, dazu (solange nicht alles da ist) die eingebauten Fragen der übrigen Stufen, damit dort nichts leer ist */
+function fstEinsetzen(zeilen, mitPlatzhalternAusser){
+  const logo=new Set(LOGOFRAGEN);
+  const platz = mitPlatzhalternAusser ? FRAGEN.filter(f=>f && f.l!==mitPlatzhalternAusser && !logo.has(f)) : [];
+  const da=new Set(); for(const f of zeilen) if(f.img) da.add(f.img);
+  FRAGEN.length=0;
+  for(let i=0;i<zeilen.length;i++) FRAGEN.push(zeilen[i]);
+  for(let i=0;i<platz.length;i++) FRAGEN.push(platz[i]);
+  FRAGEN.push(...LOGOFRAGEN.filter(f=>!da.has(f.img)));
+}
+/* Neu zeichnen, ausser jemand tippt gerade in ein Feld (sonst gingen Eingabe und Cursor verloren) */
+function fstZeichnen(){ const a=document.activeElement; if(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.closest && a.closest("#app")) return; try{ render(); }catch(e){} }
+async function ladeFragenStufen(){
+  const idx=await fragenStufenIndex(); if(!idx) return false;
+  const eigen=fragenEigeneStufe();
+  const reihe=[eigen, ...[1,2,3].filter(l=>l!==eigen).sort((a,b)=>Math.abs(a-eigen)-Math.abs(b-eigen)||a-b)];
+  /* alle Teile gleich einreihen: die Warteschlange holt die eigene Stufe zuerst; jeder Teil wird gleich nach dem Eintreffen geprüft */
+  const P={}; let fehlt=false;
+  for(const l of reihe) P[l]=Promise.all((idx.de[l]||[]).map(f=>fragenTeil("stufen/"+f, l===eigen?0:1).then(j=>{ if(!Array.isArray(j)) fehlt=true; return fstSauber(j); }))).then(t=>[].concat(...t));
+  FST.aktiv=true;
+  const zeilenEigen=await P[eigen];
+  if(fehlt || !zeilenEigen.length){ FST.aktiv=false; return false; }
+  fstEinsetzen(zeilenEigen, eigen); FST.da.add(eigen);
+  fstZeichnen();
+  const rest=await Promise.all(reihe.slice(1).map(l=>P[l]));
+  if(fehlt){ FST.aktiv=false; return false; }   /* ein Teil fehlt auch nach dem zweiten Versuch: alles auf dem alten Weg laden */
+  const nachStufe={}; nachStufe[eigen]=zeilenEigen; reihe.slice(1).forEach((l,i)=>{ nachStufe[l]=rest[i]; });
+  fstEinsetzen(fstMischen([1,2,3].map(l=>nachStufe[l]||[])), 0); reihe.forEach(l=>FST.da.add(l)); FST.aktiv=false; S.fragenQuelle="stufen";
+  fstZeichnen(); buecherVorwaermen();
+  try{ fragenFertig(); }catch(e){}
+  /* Die alten Dateien fragen-1…20.json werden nicht mehr gebraucht: aus dem Datenspeicher des Service Workers löschen (spart rund 55 MB) */
+  try{ if(window.caches && navigator.serviceWorker && navigator.serviceWorker.controller) setTimeout(()=>caches.open("epoff-daten").then(c=>c.keys().then(ks=>ks.forEach(r=>{ try{ if(/^\/fragen-\d+\.json$/.test(new URL(r.url).pathname)) c.delete(r); }catch(e){} }))).catch(()=>{}), 15000); }catch(e){}
+  return true;
+}
 async function ladeFragenDB(){
   if(window.claude){ try{ fragenFertig(); }catch(e){} return; }
   const cfg = window.EP_CONFIG || {};
+  if(!cfg.fragenAusDatenbank){ let ok=false; try{ ok=await ladeFragenStufen(); }catch(e){ console.warn("Fragen nach Stufe:", e); } if(ok) return; }
   let rows = null;
   try{
     if(cfg.supabaseUrl && cfg.supabaseKey && cfg.fragenAusDatenbank){   /* Fragen kommen sonst immer aus den Dateien fragen-*.json */
@@ -6194,7 +6268,9 @@ function buecherVorwaermen(){
   /* Ohne passenden Index (z. B. nach neuen Fragen) wäre das Vorwärmen sehr teuer und blockiert das Handy: dann erst beim Öffnen rechnen */
   try{ const P=window.EP_BIBIDX; if(!P || !P.r){ console.warn("Bibliothek-Index fehlt, kein Vorwärmen"); return; } if(P.n!==FRAGEN.length) console.warn("Bibliothek-Index etwas veraltet ("+P.n+" vs "+FRAGEN.length+"), bitte tools/bibidx_bauen.js laufen lassen"); }catch(e){ return; }
   const liste = (typeof BUECHER !== "undefined" ? BUECHER : []).map(b=>b.id); let i = 0;
-  const schritt = (dl) => { while(i < liste.length && (!dl || dl.timeRemaining() > 8)){ try{ buchDaten(liste[i]); }catch(e){} i++; } if(i < liste.length) (window.requestIdleCallback || (f=>setTimeout(()=>f({timeRemaining:()=>50}),200)))(schritt, {timeout:3000}); };
+  const vorher = BSZ.n || +store.get("ep-bib-seiten",0) || 0;
+  const schritt = (dl) => { while(i < liste.length && (!dl || dl.timeRemaining() > 8)){ try{ buchDaten(liste[i]); }catch(e){} i++; } if(i < liste.length) (window.requestIdleCallback || (f=>setTimeout(()=>f({timeRemaining:()=>50}),200)))(schritt, {timeout:3000});
+    else { try{ if(bibSeitenZahl()!==vorher && S.screen==="home") fstZeichnen(); }catch(e){} } };
   (window.requestIdleCallback || (f=>setTimeout(()=>f({timeRemaining:()=>50}),1500)))(schritt, {timeout:5000});
 }
 
@@ -7187,7 +7263,17 @@ function zufallArtikel(){
   if(!S.libModus){ S.libModus=true; document.documentElement.dataset.mode="lib"; }
   go("libseite"); scrollTo(0,0);
 }
-function bibSeitenZahl(){ try{ return BUECHER.reduce((n,B)=>n+buchDaten(B.id).seiten.length,0); }catch(e){ return 0; } }
+/* Seitenzahl der Bibliothek (Startseite, Kacheln). Alle neun Bücher durchzurechnen kostet am Handy fast eine Sekunde: darum nur zählen,
+   wenn alle Fragen da sind und die Bücher schon gerechnet sind (buecherVorwaermen im Leerlauf, oder die Bibliothek war offen).
+   Sonst die zuletzt gezählte Zahl (im Gerät gespeichert). */
+const BSZ={n:0};
+function buchFertig(bid){ const T=BUCH_TEIL[bid], q=T?T.quelle:bid, r=BUCHCACHE[q]; if(!r || r.key!==q+"|"+FRAGEN.length+"|"+S.extra.length) return false; if(!T) return true; const c=BUCHCACHE["~"+bid]; return !!(c && c.roh===r); }
+function bibSeitenZahl(){
+  try{
+    if(FRAGEN_DA && BUECHER.every(B=>buchFertig(B.id))){ const n=BUECHER.reduce((n,B)=>n+buchDaten(B.id).seiten.length,0); if(n && n!==BSZ.n){ BSZ.n=n; store.set("ep-bib-seiten",n); } return n; }
+    return BSZ.n || +store.get("ep-bib-seiten",0) || 0;
+  }catch(e){ return 0; }
+}
 
 
 /* Suchtext je Frage nur einmal bauen (spart viel Zeit beim Aufbau der Bibliothek) */
@@ -8679,7 +8765,7 @@ render();
 /* Geteilte Test- und Duell-Links brauchen alle Fragen: erst öffnen, wenn sie geladen sind */
 let FRAGEN_DA=false; const LINK_WARTET=[];
 function linkOeffnen(h){ if(!FRAGEN_DA){ LINK_WARTET.push(h); return; } if(/#[tr]=/.test(h)) oeffneTestLink(h); if(/#[de]=/.test(h)) oeffneDuellLink(h); }
-function fragenFertig(){ FRAGEN_DA=true; LINK_WARTET.splice(0).forEach(h=>{ try{ linkOeffnen(h); }catch(e){} }); }
+function fragenFertig(){ FRAGEN_DA=true; LINK_WARTET.splice(0).forEach(h=>{ try{ linkOeffnen(h); }catch(e){} }); try{ FST.alleOk(alleFragen().length); }catch(e){} }
 if(/#[trde]=/.test(location.hash)) linkOeffnen(location.hash);
 addEventListener("hashchange",()=>{ if(/#[trde]=/.test(location.hash)) linkOeffnen(location.hash); });
 himmelAktualisieren();

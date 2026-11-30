@@ -76,4 +76,21 @@ if os.path.exists(p):
         s = re.sub(r"(connect-src 'self')", r"\1 " + WEB, s, count=1)
         open(p, "w", encoding="utf-8").write(s)
 
+# Fragen nach Stufe (stufen/, server/fragenstufen.js): die App lädt zuerst die eigene Stufe, der Rest kommt danach.
+# Die übersetzten Fragen liegen dann in stufen/, die alten Dateien welten/i18n/<sprache>/q-*.json braucht die App nicht mehr.
+# Ohne Node oder bei einem Fehler bleibt alles wie bisher (die App lädt dann alle fragen-*.json).
+import subprocess
+try:
+    subprocess.run(["node", os.path.join(QUELLE, "server", "fragenstufen.js"), ZIEL], check=True)
+    if os.path.exists(os.path.join(ZIEL, "stufen", "fragen-index.json")):
+        weg_q = 0
+        for sp in os.listdir(os.path.join(ZIEL, "welten", "i18n")):
+            d = os.path.join(ZIEL, "welten", "i18n", sp)
+            if not (os.path.isdir(d) and re.fullmatch(r"[a-z]{2}", sp)): continue
+            for f in os.listdir(d):
+                if re.fullmatch(r"q-\d+\.json", f): os.remove(os.path.join(d, f)); weg_q += 1
+        print("Übersetzte Fragen nur noch in stufen/:", weg_q, "alte Dateien weggelassen")
+except Exception as e:
+    print("Fragen nach Stufe nicht gebaut (App lädt wie bisher alle Fragen):", e)
+
 print(f"app/www: {n} Dateien, {groesse/1e6:.0f} MB")

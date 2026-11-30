@@ -117,12 +117,22 @@ async function grundDateien(){
   ((info && info.huelle) || []).forEach(dazu);
   for(const sc of Array.from(document.scripts)) if(sc.src) dazu(rel(sc.src));
   for(const l of Array.from(document.querySelectorAll("link[href]"))){ const r = rel(l.href); if(r && !/\.html$/.test(r)) dazu(r); }
-  (cfg.fragenDateien || Array.from({length:19}, (_, i) => "fragen-" + (i + 1) + ".json")).forEach(dazu);
+  /* Fragen und übersetzte Fragen: seit 30.11. nach Stufe in stufen/ (stufen/fragen-index.json, so lädt sie die Website),
+     sonst wie früher fragen-*.json und welten/i18n/<sprache>/q-*.json */
+  let stufen = false;
+  try{ const sx = await jsonLesen("stufen/fragen-index.json");
+    if(sx && sx.de && typeof sx.de === "object"){
+      dazu("stufen/fragen-index.json");
+      for(const k of Object.keys(sx)){ const v = sx[k]; if(!v || typeof v !== "object" || Array.isArray(v)) continue;
+        for(const st of Object.keys(v)) if(Array.isArray(v[st])) v[st].forEach(f => { if(/^fragen-[a-z0-9\-]+\.json$/i.test(f)){ dazu("stufen/" + f); stufen = true; } }); }
+    }
+  }catch(e){}
+  if(!stufen) (cfg.fragenDateien || Array.from({length:19}, (_, i) => "fragen-" + (i + 1) + ".json")).forEach(dazu);
   for(let i = 1; i <= 12; i++) dazu("daten-" + String(i).padStart(2, "0") + ".js");
   [...IMG, ...KIDS, ...FLAGGEN, ...WELTEN].forEach(dazu);
   try{ (await quellPfade()).forEach(dazu); }catch(e){}
-  // Übersetzte Fragen (Französisch, Italienisch) laut welten/i18n/index.json
-  try{ const ix = await jsonLesen("welten/i18n/index.json");
+  // Übersetzte Fragen laut welten/i18n/index.json (nur ohne stufen/)
+  if(!stufen) try{ const ix = await jsonLesen("welten/i18n/index.json");
     if(ix && typeof ix === "object") for(const l of Object.keys(ix)){ if(/^[a-z]{2}$/.test(l) && Array.isArray(ix[l])) ix[l].forEach(f => { if(/^[a-z0-9_\-]+\.json$/i.test(f)) dazu("welten/i18n/" + l + "/" + f); }); }
   }catch(e){}
   return [...s];

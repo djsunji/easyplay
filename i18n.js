@@ -97,7 +97,7 @@ function baue(l, daten){
 }
 
 /* Fragen: nr → Übersetzung (pro Sprache) und Text-Karte Deutsch → Übersetzung (aktive Sprache) */
-const FQ = { nr:{}, text:new Map(), stand:"", laden:{}, geladen:{} };
+const FQ = { nr:{}, text:new Map(), stand:"", laden:{}, geladen:{}, komplett:{}, zahl:{} };   /* geladen: eigene Stufe da (Quiz geht), komplett: alles da, zahl: Anzahl laut stufen/fragen-index.json */
 const BIBT = {};   /* Zusatz-Wörterbücher je Sprache (Bibliothekstitel), gesetzt über EP_I18N.zusatz() */
 
 const AFF_L = /^[\s\p{Extended_Pictographic}\p{So}\p{Sm}\p{Sk}‍️⃣›‹•·…←→↑↓▶◀✓✔✕+\-−]+/u;
@@ -236,42 +236,78 @@ function ladeIndex(){
   if(!INDEX) INDEX = fetch(BASIS + "index.json", {cache:"no-cache"}).then(r => r.ok ? r.json() : {}).catch(() => ({}));
   return INDEX;
 }
+/* Übersetzungen nach Stufe (30.11.): gibt es stufen/fragen-index.json (index.html, window.EP_FRAGEN_STUFEN), kommen zuerst
+   die Übersetzungen der eigenen Stufe (dann geht das Quiz in der Sprache), der Rest im Hintergrund über dieselbe Warteschlange
+   wie die deutschen Fragen. Sonst wie bisher alle Dateien aus welten/i18n/<l>/. */
+function stufenIndex(){ const FS = window.EP_FRAGEN_STUFEN; return FS && FS.index ? FS.index().catch(() => null) : Promise.resolve(null); }
+function trDazu(l, t){
+  const nr = FQ.nr[l] || (FQ.nr[l] = new Map());
+  if(!t || typeof t !== "object") return;
+  for(const k of Object.keys(t)){ const x = t[k]; if(x && typeof x.q === "string" && Array.isArray(x.a) && x.a.length >= 2) nr.set(+k, x); }
+}
+function trGeladen(l, alles){
+  FQ.nr[l] || (FQ.nr[l] = new Map());
+  FQ.geladen[l] = true; if(alles) FQ.komplett[l] = true; FQ.stand = "";
+  if(l === L) fragenTexte(false);      /* baut die Text-Karte im Hintergrund weiter und übersetzt danach die Seite neu */
+}
 function ladeFragen(l){
   if(l === "de") return Promise.resolve();
   if(FQ.laden[l]) return FQ.laden[l];
-  FQ.laden[l] = ladeIndex().then(idx => {
-    const liste = Array.isArray(idx && idx[l]) ? idx[l] : [];
-    return Promise.all(liste.map(f => fetch(BASIS + l + "/" + f, {cache:"no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null)));
-  }).then(teile => {
-    const nr = FQ.nr[l] || (FQ.nr[l] = new Map());
-    (teile || []).forEach(t => { if(!t || typeof t !== "object") return; for(const k of Object.keys(t)){ const x = t[k]; if(x && typeof x.q === "string" && Array.isArray(x.a) && x.a.length >= 2) nr.set(+k, x); } });
-    FQ.geladen[l] = true; FQ.stand = "";
-    if(l === L){ fragenTexte(true); neuUebersetzen(); }
+  FQ.laden[l] = stufenIndex().then(sx => {
+    const st = sx && sx[l], FS = window.EP_FRAGEN_STUFEN;
+    if(st && typeof st === "object" && !Array.isArray(st) && FS && FS.teil){
+      const eigen = FS.eigen ? FS.eigen() : 1;
+      const holen = (stufen, prio) => Promise.all(stufen.flatMap(s => (Array.isArray(st[s]) ? st[s] : []).map(f => FS.teil("stufen/" + f, prio).then(t => trDazu(l, t)))));
+      const pE = holen([eigen], 0), pR = holen(["1", "2", "3", "x"].filter(s => +s !== +eigen), 1);
+      return pE.then(() => { trGeladen(l, false); return pR; }).then(() => trGeladen(l, true));
+    }
+    return ladeIndex().then(idx => {
+      const liste = Array.isArray(idx && idx[l]) ? idx[l] : [];
+      return Promise.all(liste.map(f => fetch(BASIS + l + "/" + f, {cache:"no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null)));
+    }).then(teile => { (teile || []).forEach(t => trDazu(l, t)); trGeladen(l, true); });
   });
   return FQ.laden[l];
 }
 function alleFr(){ try{ return typeof alleFragen === "function" ? alleFragen() : FRAGEN; }catch(e){ try{ return FRAGEN; }catch(e2){ return []; } } }
 const ohne = s => { try{ return typeof ohneStrich === "function" ? ohneStrich(s) : s; }catch(e){ return s; } };
 function trFrage(f){ if(L === "de" || !f) return null; const m = FQ.nr[L]; if(!m || !m.size) return null; const n = +f.nr || 0; return n ? (m.get(n) || null) : null; }
-/* Karte Deutsch → Übersetzung für alle Fragen mit Übersetzung (neu, wenn sich FRAGEN ändert) */
+/* Karte Deutsch → Übersetzung für alle Fragen mit Übersetzung. Seit 30.11. schrittweise in kleinen Stücken (nie eine lange
+   Aufgabe, vorher bis über eine Sekunde am Handy) und nur für neue Fragen ergänzt, wenn Fragen oder Übersetzungen nachkommen.
+   Ist die Karte fertig, wird die Seite neu übersetzt. Das Quiz braucht die Karte nicht (Kontext aus trFrage, kontext()). */
+const FTB = { gemacht:new WeakSet(), sprache:"", liste:null, i:0, laeuft:false, nochmals:false };
 function fragenTexte(zwingen){
   if(L === "de") return;
-  const m = FQ.nr[L]; if(!m || !m.size){ FQ.text = new Map(); return; }
+  const m = FQ.nr[L]; if(!m || !m.size){ FQ.text = new Map(); FQ.stand = ""; return; }
   let fr = []; try{ fr = FRAGEN; }catch(e){}
   let ex = 0; try{ ex = S.extra ? S.extra.length : 0; }catch(e){}
   const stand = L + ":" + fr.length + ":" + (fr[0] && fr[0].nr) + ":" + m.size + ":" + ex;
   if(!zwingen && stand === FQ.stand) return;
   FQ.stand = stand;
-  const t = new Map();
-  for(const f of alleFr()){
-    const x = f && f.nr ? m.get(+f.nr) : null; if(!x) continue;
+  if(zwingen || FTB.sprache !== L){ FQ.text = new Map(); FTB.gemacht = new WeakSet(); FTB.sprache = L; }
+  if(FTB.laeuft){ FTB.nochmals = true; return; }
+  FTB.laeuft = true; FTB.liste = alleFr(); FTB.i = 0;
+  setTimeout(fragenTexteSchritt, 0);
+}
+function fragenTexteSchritt(){
+  const l = FTB.sprache, m = FQ.nr[l], liste = FTB.liste;
+  if(l !== L || !m || !liste){ FTB.laeuft = false; FTB.nochmals = false; return; }
+  const t = FQ.text, ohneWB = WB[l] ? WB[l].map : null, bis = performance.now() + 8;
+  for(let n = 1; FTB.i < liste.length; n++){
+    if((n & 127) === 0 && performance.now() > bis) break;
+    const f = liste[FTB.i++];
+    if(!f || !f.nr || FTB.gemacht.has(f)) continue;
+    const x = m.get(+f.nr); if(!x) continue;
+    FTB.gemacht.add(f);
     if(f.q && x.q) t.set(norm(f.q), ohne(x.q));
-    if(Array.isArray(f.a)) f.a.forEach((a, i) => { if(x.a[i] != null && a != null){ const k = norm(a); if(k.length > 3 && !WB[L]?.map.has(k) && (!t.has(k) || i === 0)) t.set(k, ohne(String(x.a[i]))); } });
+    if(Array.isArray(f.a)) f.a.forEach((a, i) => { if(x.a[i] != null && a != null){ const k = norm(a); if(k.length > 3 && !(ohneWB && ohneWB.has(k)) && (!t.has(k) || i === 0)) t.set(k, ohne(String(x.a[i]))); } });
     if(f.e && x.e) t.set(norm(f.e), ohne(x.e));
     if(f.m && x.m) t.set(norm(f.m), ohne(x.m));
   }
-  FQ.text = t;
-  if(WB[L]) WB[L].cache.clear();
+  if(FTB.i < liste.length){ setTimeout(fragenTexteSchritt, 0); return; }
+  if(FTB.nochmals){ FTB.nochmals = false; FTB.liste = alleFr(); FTB.i = 0; setTimeout(fragenTexteSchritt, 0); return; }
+  FTB.laeuft = false; FTB.liste = null;
+  if(WB[l]) WB[l].cache.clear();
+  try{ neuUebersetzen(); }catch(e){}
 }
 
 /* Kontext: Fragen des laufenden Quiz haben Vorrang (gleiche deutsche Antwort kann je nach Frage anders heissen) */
@@ -457,7 +493,7 @@ function baldDialog(Q){
 function themaHinweis(){
   if(L === "de" || typeof S === "undefined") return;
   const app = document.getElementById("app"); if(!app || S.screen !== "mode" || !S.thema) return;
-  if(app.querySelector(".xui-bald") || !FQ.geladen[L]) return;
+  if(app.querySelector(".xui-bald") || !FQ.komplett[L]) return;
   let n = 0; try{ n = pool(S.thema.id).filter(hatTr).length; }catch(e){ return; }
   if(n > 0) return;
   const p = document.createElement("p"); p.className = "xui-bald"; p.setAttribute("translate", "no"); p.setAttribute("role", "note");
@@ -686,7 +722,7 @@ function frageZeigen(){
 }
 
 /* =================== Welt «Sprache» im Entdecken-Menü =================== */
-const anzahl = l => { const m = FQ.nr[l]; return m ? m.size : 0; };
+const anzahl = l => { const m = FQ.nr[l]; return FQ.komplett[l] || FQ.zahl[l] == null ? (m ? m.size : 0) : FQ.zahl[l]; };
 function welt(box, api){
   const zeichnen = () => {
     const nur = nurAn();
@@ -696,7 +732,7 @@ function welt(box, api){
         return `<button type="button" role="radio" aria-checked="${l === L}" class="xui-karte xui-k-${l}${l === L ? " an" : ""}${ZU[l] ? " zu" : ""}" data-l="${l}"${ZU[l] ? ' aria-disabled="true"' : ""}>${BALD[l] ? `<i class="xui-soon">${BALD_T[L] || "bald"}</i>` : ""}
           ${fahne(l, "gross")}<b translate="no" lang="${INFO[l].lang}">${INFO[l].name}</b>
           <small translate="no" lang="${INFO[l].lang}">${hx(INFO[l].hallo)}</small>
-          <span class="xui-kz">${ZU[l] ? "Kommt bald" : l === "de" ? "Alle Fragen" : (FQ.geladen[l] ? (n ? `${n.toLocaleString("de-CH")} übersetzte Fragen` : "Fragen folgen bald") : "Fragen werden geladen …")}</span>
+          <span class="xui-kz">${ZU[l] ? "Kommt bald" : l === "de" ? "Alle Fragen" : (FQ.geladen[l] || FQ.zahl[l] != null ? (n ? `${n.toLocaleString("de-CH")} übersetzte Fragen` : "Fragen folgen bald") : "Fragen werden geladen …")}</span>
           ${l === L ? `<em class="xui-kh">✓ Aktiv</em>` : ""}</button>`; }).join("")}</div>
       <section class="xui-box">
         <label class="xui-schalter"><input type="checkbox" id="xuiNur" ${nur ? "checked" : ""}><span class="xui-sl" aria-hidden="true"></span>
@@ -708,8 +744,12 @@ function welt(box, api){
     const cb = box.querySelector("#xuiNur"); if(cb) cb.onchange = () => { LS.set(K.nur, cb.checked); api.ton("klick"); };
   };
   zeichnen();
-  const offen = SPRACHEN.filter(l => l !== "de" && !FQ.geladen[l]);
-  if(offen.length) Promise.all(offen.map(ladeFragen)).then(() => { if(box.isConnected) zeichnen(); });
+  /* Anzahl übersetzter Fragen: aus stufen/fragen-index.json (ohne alle Sprachen zu laden), sonst wie bisher laden */
+  stufenIndex().then(sx => {
+    if(sx && sx.n && typeof sx.n === "object"){ for(const l of Object.keys(sx.n)) if(typeof sx.n[l] === "number") FQ.zahl[l] = sx.n[l]; if(box.isConnected) zeichnen(); return; }
+    const offen = SPRACHEN.filter(l => l !== "de" && !FQ.komplett[l]);
+    if(offen.length) Promise.all(offen.map(ladeFragen)).then(() => { if(box.isConnected) zeichnen(); });
+  });
 }
 function registrieren(){
   if(!window.EP_EXTRAS || typeof window.EP_EXTRAS.register !== "function") return;

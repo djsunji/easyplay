@@ -6,6 +6,8 @@ WORKDIR /app
 COPY server/package.json server/
 RUN cd server && npm install --omit=dev --no-audit --no-fund && npm cache clean --force
 COPY . .
+# Fragen nach Stufe aufteilen (stufen/, siehe server/fragenstufen.js). Klappt es nicht, lädt die Website wie früher alle fragen-*.json.
+RUN node server/fragenstufen.js /app || echo "Fragen nach Stufe: übersprungen"
 RUN node server/vorpacken.js /app
 USER node
 EXPOSE 8080
