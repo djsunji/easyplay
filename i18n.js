@@ -738,7 +738,6 @@ function welt(box, api){
         <label class="xui-schalter"><input type="checkbox" id="xuiNur" ${nur ? "checked" : ""}><span class="xui-sl" aria-hidden="true"></span>
           <span><b>Nur übersetzte Fragen</b><small>Im Quiz kommen nur Fragen, die es schon in deiner Sprache gibt. Gibt es zu einem Thema noch keine, kannst du auf Deutsch spielen.</small></span></label>
         <p class="xui-info">🔊 ${L === "de" ? "Vorlesen mit deutscher Stimme" : (stimme(L) ? "Vorlesen in deiner Sprache" : "Dieses Gerät hat keine Stimme in deiner Sprache, darum wird deutsch vorgelesen.")}</p>
-        <p class="xui-info">📚 Abenteuer-Geschichten und die Anleitungen der Forscher-Aufträge gibt es vorerst nur auf Deutsch.</p>
       </section>`;
     box.querySelectorAll(".xui-karte").forEach(b => b.onclick = () => { const l = b.dataset.l; if(ZU[l]){ api.ton("klick"); b.classList.remove("wackel"); void b.offsetWidth; b.classList.add("wackel"); return; } if(l !== L) setze(l); else api.ton("klick"); });
     const cb = box.querySelector("#xuiNur"); if(cb) cb.onchange = () => { LS.set(K.nur, cb.checked); api.ton("klick"); };

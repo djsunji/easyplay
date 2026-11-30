@@ -131,6 +131,10 @@ async function grundDateien(){
   for(let i = 1; i <= 12; i++) dazu("daten-" + String(i).padStart(2, "0") + ".js");
   [...IMG, ...KIDS, ...FLAGGEN, ...WELTEN].forEach(dazu);
   try{ (await quellPfade()).forEach(dazu); }catch(e){}
+  // Übersetzungen der Forscher-Aufträge und Abenteuer (welten/i18n/<sprache>/forscher.json, abenteuer.json)
+  try{ const ix = await jsonLesen("welten/i18n/index.json");
+    if(ix && typeof ix === "object") for(const l of Object.keys(ix)) if(/^[a-z]{2}$/.test(l)) ["forscher.json", "abenteuer.json"].forEach(f => dazu("welten/i18n/" + l + "/" + f));
+  }catch(e){}
   // Übersetzte Fragen laut welten/i18n/index.json (nur ohne stufen/)
   if(!stufen) try{ const ix = await jsonLesen("welten/i18n/index.json");
     if(ix && typeof ix === "object") for(const l of Object.keys(ix)){ if(/^[a-z]{2}$/.test(l) && Array.isArray(ix[l])) ix[l].forEach(f => { if(/^[a-z0-9_\-]+\.json$/i.test(f)) dazu("welten/i18n/" + l + "/" + f); }); }

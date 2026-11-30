@@ -632,4 +632,18 @@ window.EP_FORSCHER = {
 };
 // Daten früh im Hintergrund laden, damit Karussell-Folie und stand() bereit sind
 laden().then(() => tagesAuftrag()).catch(() => {});
+
+/* ---------- Übersetzungen (30.11.): welten/i18n/<sprache>/forscher.json (deutscher Text → Übersetzung) gehen als
+   Zusatz-Wörterbuch an i18n.js (EP_I18N.zusatz), nur wenn eine andere Sprache gewählt ist. Auch für die Karussell-Folie
+   und die Startseite (Auftrag des Tages). Neue oder geänderte Texte in auftraege.json dort in allen drei Sprachen nachtragen. ---------- */
+const TRF = {};
+function uebersetzungLaden(){
+  const I = window.EP_I18N; let l = "de"; try{ l = I && I.sprache ? I.sprache() : "de"; }catch(e){}
+  if(!l || l === "de" || TRF[l] || !I || typeof I.zusatz !== "function") return;
+  TRF[l] = fetch("welten/i18n/" + l + "/forscher.json").then(r => r.ok ? r.json() : null)
+    .then(j => { if(j && typeof j === "object") I.zusatz(l, j); else delete TRF[l]; })
+    .catch(() => { delete TRF[l]; });
+}
+document.addEventListener("ep:sprache", uebersetzungLaden);
+setTimeout(uebersetzungLaden, 3000);
 })();

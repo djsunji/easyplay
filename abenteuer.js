@@ -756,4 +756,17 @@ window.EP_ABENTEUER = {
   oeffne(aid, nr){ V.aid = finde(aid).id; V.ansicht = nr ? "kapitel" : "karte"; V.i = Math.max(0, (nr || 1) - 1); V.sz = 0; go("x-abenteuer"); },
   _fragen(aid, nr, stufe){ const k = finde(aid).kap[(nr || 1) - 1]; if(!k) return null; const p = fragenFuer(k); return { a:p.A.length, b:p.B.length, b2:p.B2.length, liste:quizListe(k, stufe || 1) }; }
 };
+
+/* Übersetzungen (30.11.): welten/i18n/<sprache>/abenteuer.json (deutscher Text → Übersetzung) gehen als Zusatz-Wörterbuch
+   an i18n.js (EP_I18N.zusatz), nur wenn eine andere Sprache gewählt ist. Neue oder geänderte Szenen dort in allen drei Sprachen nachtragen. */
+const TRA = {};
+function uebersetzungLaden(){
+  const I = window.EP_I18N; let l = "de"; try{ l = I && I.sprache ? I.sprache() : "de"; }catch(e){}
+  if(!l || l === "de" || TRA[l] || !I || typeof I.zusatz !== "function") return;
+  TRA[l] = fetch("welten/i18n/" + l + "/abenteuer.json").then(r => r.ok ? r.json() : null)
+    .then(j => { if(j && typeof j === "object") I.zusatz(l, j); else delete TRA[l]; })
+    .catch(() => { delete TRA[l]; });
+}
+document.addEventListener("ep:sprache", uebersetzungLaden);
+setTimeout(uebersetzungLaden, 3200);
 })();
