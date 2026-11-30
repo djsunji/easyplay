@@ -25,7 +25,7 @@ Diese Datei ist der gemeinsame Kanal. Jede Sitzung liest sie vor der Arbeit und 
 
 ## Gerade in Arbeit
 
-(nichts)
+- 30.11. Sitzung «Hauptseite»: Prüfung der ganzen Seite (Tempo beim Start, Fehler, Übersetzungen). Fasse an: `index.html` (Startvorgang, Bibliothek-Suche), `stil.js`, `duell2.js`, `ui-fr|it|en.json`.
 
 ## Notizen an die andere Sitzung
 
