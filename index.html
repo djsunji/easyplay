@@ -75,7 +75,7 @@ html.ep-boot #epBoot{display:flex;position:fixed;inset:0;z-index:99999;flex-dire
 <link rel="preload" as="image" href="img/kinder.webp">
 <script>/* Versionsprüfung: Ist diese Seite älter als die veröffentlichte Version (alter Speicher, Browser-Cache,
    Homescreen-App), alles Alte löschen und einmal frisch laden. Höchstens einmal pro 10 Minuten. */
-window.EP_BUILD="ep-2026-11-30-09";
+window.EP_BUILD="ep-2026-11-30-10";
 (function(){ try{
   if(window.claude || window.EP_NATIV || !/^https?:$/.test(location.protocol)){ window.__epVer="ok"; return; }   /* App (alles eingebaut) und Vorschau: keine Prüfung */
   /* Prüft, ob auf dem Server eine neuere Version liegt. Läuft beim Laden UND jedes Mal, wenn die Seite
@@ -5122,6 +5122,28 @@ function rlBinde(sec, it){
     it.laden=laden;
   }
 }
+/* Wissenskarten (Bibliothek, «Fakten» in Qeels, Themen der Bibliothek) in anderen Sprachen (30.11.): Frage, richtige Antwort und
+   Erklärung kommen direkt aus der Übersetzung genau dieser Frage (EP_I18N.frage, keine Verwechslung gleicher Antworten); i18n.js
+   lässt .wkq/.wka/.wke aus. Fehlt die Übersetzung noch (lädt im Hintergrund), steht die Karte deutsch mit lang="de" und wird
+   ersetzt, sobald weitere Übersetzungen da sind (Ereignis ep:fragen-uebersetzt aus i18n.js). */
+function wkTexte(f){
+  const de={q:f.q, a:f.a[0], e:f.e, de:false};
+  let I=null; try{ I=window.EP_I18N; }catch(e){}
+  if(!I || !I.sprache || I.sprache()==="de") return de;
+  let x=null; try{ x=I.frage(f); }catch(e){}
+  if(!x || !x.q){ de.de=true; return de; }
+  const o=s=>{ s=String(s); try{ return typeof ohneStrich==="function"?ohneStrich(s):s; }catch(e){ return s; } };
+  return {q:o(x.q), a:o(Array.isArray(x.a)&&x.a[0]!=null?x.a[0]:f.a[0]), e:x.e?o(x.e):f.e, de:false};
+}
+function wkInnen(f){ const w=wkTexte(f), lg=w.de?' lang="de"':"";
+  return `<p class="wkq"${lg}>${esc(w.q)}</p><p class="wka"${lg}>${esc(w.a)}</p><p class="wke"${lg}>${esc(w.e)}</p>`; }
+const wkNr=f=>f&&f.nr!=null?` data-wknr="${esc(String(f.nr))}"`:"";
+document.addEventListener("ep:fragen-uebersetzt",()=>{ try{
+  const qs=document.querySelectorAll('.wk[data-wknr] .wkq[lang="de"]'); if(!qs.length) return; const m=rxNrMap();
+  qs.forEach(q=>{ const k=q.closest(".wk"), f=k&&m.get(+k.dataset.wknr); if(!f) return; const w=wkTexte(f); if(w.de) return;
+    const a=k.querySelector(".wka"), e=k.querySelector(".wke");
+    q.textContent=w.q; q.removeAttribute("lang"); if(a){ a.textContent=w.a; a.removeAttribute("lang"); } if(e){ e.textContent=w.e; e.removeAttribute("lang"); } });
+}catch(e){} });
 /* Reels: Bibliothekstext als Fenster (Bottom Sheet) statt Wechsel in die Bibliothek */
 function rlSheetInhalt(B, s){
   if(s.typ==="art") return `<div class="rsartikel">${s.art.html==="__PARTEIEN__" ? parteienHTML() : s.art.html}</div>`;
@@ -5129,7 +5151,7 @@ function rlSheetInhalt(B, s){
   if(s.teile && !S.texte[key]){ const T=s.teile; S.teile[key]=T; S.texte[key]=[T.einleitung,...T.wichtigste,...T.abschnitte.map(a=>a.text),...T.gewusst].join(" ").replace(/\*\*/g,""); }
   const merk=[...new Set((s.fragen||[]).map(f=>f.m).filter(m=>m && !/ = |→|^[^:]{1,45}: /.test(m)))];
   const txt=textHTML(key);
-  const karte=f=>`<div class="wk"><span class="bibst">${STUFE_EMO[f.l]||""} ${esc(stufeObj(f.l).name)}</span><p class="wkq">${esc(f.q)}</p><p class="wka">${esc(f.a[0])}</p><p class="wke">${esc(f.e)}</p></div>`;
+  const karte=f=>`<div class="wk"${wkNr(f)}><span class="bibst">${STUFE_EMO[f.l]||""} ${esc(stufeObj(f.l).name)}</span>${wkInnen(f)}</div>`;
   const eig=rlEigene(s), fakten=(eig.length?eig:(s.fragen||[])).slice(0,5);
   let extra=""; try{ extra=gipfelInfoHTML(s)+steckHTML(s)+olympiaHTML(s); }catch(e){}
   return `${extra}${!txt&&merk.length?`<div class="aufeinenblick"><b>🗝️ Auf einen Blick</b><ul>${blickListe(merk,key).map(m=>`<li>${esc(m)}</li>`).join("")}</ul></div>`:""}
@@ -7334,13 +7356,16 @@ function vlIndex(){
   return VL;
 }
 const VL_STOPP=new Set(["Schweiz","Wasser","Sommer","Winter","Frühling","Herbst","Welt","Leben","Zeit","Geld","Menschen","Mensch","Tiere","Natur","Familie","Schule","Arbeit","Luft","Farben","Zahlen","Gold","Silber","Bronze","Olympia"]);
-const VL_SKIP=".artspr,a,button,h1,figure,.skopf,.blaettern,.libnav,.zufallleiste,.kframe,.kfuss,.verbindungen,.adminleiste,.stkopf,dt,.bibst,.flusstabs,.kkopf,.kinfo,.wikilink,.speak,svg,script,style";
+const VL_SKIP=".artspr,.beschr.leer,a,button,h1,figure,.skopf,.blaettern,.libnav,.zufallleiste,.kframe,.kfuss,.verbindungen,.adminleiste,.stkopf,dt,.bibst,.flusstabs,.kkopf,.kinfo,.wikilink,.speak,svg,script,style";
 function verlinkeSeite(s, B){
   const root=$(".buchseite"); if(!root) return;
   let V; try{ V=vlIndex(); }catch(e){ return; }
   if(!V.re) return;
   const selbst=vlAlias(s.titel); const gefunden=new Map();
-  const walker=document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode:n=> n.nodeValue.trim().length<4 || n.parentElement.closest(VL_SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  /* andere Sprachen: «Auf einen Blick» und Wissenskarten übersetzt i18n.js bzw. wkTexte als Ganzes; ein Link mitten im noch
+     deutschen Satz würde ihn zerteilen, dann bliebe er deutsch (30.11.) */
+  const skip=VL_SKIP+(txSpr()!=="de"?",.aufeinenblick,.wk":"");
+  const walker=document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode:n=> n.nodeValue.trim().length<4 || n.parentElement.closest(skip) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
   const knoten=[]; while(walker.nextNode()) knoten.push(walker.currentNode);
   for(const n of knoten){
     const txt=n.nodeValue; V.re.lastIndex=0; let m, pos=0; const frag=document.createDocumentFragment(); let geaendert=false;
@@ -7576,7 +7601,7 @@ function renderLibSeite(){
     const adminLeiste = S.canEdit ? `<div class="adminleiste"><span>🛠️ Nur für dich sichtbar</span>${S.sample ? `<button class="big ${txt?"alt":"gold"} small" id="textGen" type="button" ${TX.run?"disabled":""}>${txt?(S.teile[seiteKey(s)]?.v===2?"🔄 Text neu erstellen":"🔄 Ausführlich neu erstellen"):"✨ Ausführliche Beschreibung erstellen"}</button>` : `<span class="help">Die KI ist hier nicht verfügbar.</span>`}<p class="status" id="textSt" aria-live="polite"></p></div>` : "";
     const beschr = adminLeiste + (txt ? textHTML(seiteKey(s))
       : `<div class="beschr leer"><p>📝 Eine ausführliche Beschreibung zu «${esc(s.titel)}» folgt bald. Bis dahin findest du unten die wichtigsten Fakten.</p><p class="tx-neu-hinweis"><b>Wird der Text nicht angezeigt? Bitte lade die Seite neu.</b></p><button class="big gold small tx-neu-knopf" type="button" data-txneu="${esc(seiteKey(s))}">🔄 Seite neu laden</button></div>`);
-    const karte=f=>`<div class="wk"><span class="bibst">${STUFE_EMO[f.l]||""} ${esc(stufeObj(f.l).name)}</span>${f.img?`<div class="bibimg" style="float:right">${imgSvg(f.img)}</div>`:""}<p class="wkq">${esc(f.q)}</p><p class="wka">${esc(f.a[0])}</p><p class="wke">${esc(f.e)}</p></div>`;
+    const karte=f=>`<div class="wk"${wkNr(f)}><span class="bibst">${STUFE_EMO[f.l]||""} ${esc(stufeObj(f.l).name)}</span>${f.img?`<div class="bibimg" style="float:right">${imgSvg(f.img)}</div>`:""}${wkInnen(f)}</div>`;
     const erste=s.fragen.slice(0,5), rest=s.fragen.slice(5), blick=blickListe(merk,seiteKey(s));
     inhalt = `${gipfelInfoHTML(s)}${steckHTML(s)}${olympiaHTML(s)}${blick.length?`<div class="aufeinenblick"><b>🗝️ Auf einen Blick</b><ul>${blick.map(m=>`<li>${esc(m)}</li>`).join("")}</ul></div>`:""}
       ${beschr}
@@ -7666,7 +7691,7 @@ function renderLibThema(){
       <h3>🗝️ Das Wichtigste in Kürze</h3>
       <ul class="merkliste">${[...new Set(karten.map(f=>f.m).filter(Boolean))].slice(0,12).map(m=>`<li>${esc(m)}</li>`).join("")}</ul>
       <h3>📚 Wissenskarten</h3>
-      ${wkSwipeHTML(karten.map(f=>`<div class="wk"><p class="wkq">${esc(f.q)}</p><p class="wka">${esc(f.a[0])}</p><p class="wke">${esc(f.e)}</p>${f.s?`<a href="${wikiUrl(f.s)}" target="_blank" rel="noopener">📚 Mehr auf Wikipedia: ${esc(f.s)}</a>`:""}</div>`))}
+      ${wkSwipeHTML(karten.map(f=>`<div class="wk"${wkNr(f)}>${wkInnen(f)}${f.s?`<a href="${wikiUrl(f.s)}" target="_blank" rel="noopener">📚 Mehr auf Wikipedia: ${esc(f.s)}</a>`:""}</div>`))}
       <div class="row libnav"><button class="big gold" id="libQuiz" type="button">🎮 Jetzt das Quiz dazu spielen</button></div>
     </article>`;
   $("#libQuiz").onclick=()=>libZumQuiz(id);

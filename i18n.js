@@ -248,7 +248,11 @@ function trDazu(l, t){
 function trGeladen(l, alles){
   FQ.nr[l] || (FQ.nr[l] = new Map());
   FQ.geladen[l] = true; if(alles) FQ.komplett[l] = true; FQ.stand = "";
-  if(l === L) fragenTexte(false);      /* baut die Text-Karte im Hintergrund weiter und übersetzt danach die Seite neu */
+  if(l === L){
+    fragenTexte(false);      /* baut die Text-Karte im Hintergrund weiter und übersetzt danach die Seite neu */
+    /* z. B. Wissenskarten der Bibliothek, die beim Zeichnen noch deutsch waren (index.html, wkTexte) */
+    try{ document.dispatchEvent(new CustomEvent("ep:fragen-uebersetzt", {detail:{sprache:l, alles:!!alles}})); }catch(e){}
+  }
 }
 function ladeFragen(l){
   if(l === "de") return Promise.resolve();

@@ -27,7 +27,12 @@ function hcPoolStufe(l){
 }
 function hcNaechste(){
   const pool = hcPoolStufe(hcStufe(HC.n));
+  /* Andere Sprache (30.11.): wie im Quiz nur Fragen mit Übersetzung, solange «Nur übersetzte Fragen» an ist (i18n.js).
+     Findet sich keine (Übersetzungen laden noch), notfalls irgendeine. */
+  let I = null; try{ I = window.EP_I18N; }catch(e){}
+  const nurTr = !!(I && I.sprache && I.sprache() !== "de" && I.hatFrage && I.nurUebersetzt && I.nurUebersetzt());
   let f = null;
+  for(let v=0; v<(nurTr ? 200 : 60) && !f; v++){ const x = pool[Math.floor(Math.random()*pool.length)]; if(!HC.seen.has(x.q) && (!nurTr || I.hatFrage(x))) f = x; }
   for(let v=0; v<60 && !f; v++){ const x = pool[Math.floor(Math.random()*pool.length)]; if(!HC.seen.has(x.q)) f = x; }
   if(!f) f = pool[Math.floor(Math.random()*pool.length)];
   HC.seen.add(f.q);

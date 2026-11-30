@@ -443,10 +443,25 @@ function stufenEinpassen(){
     });
   });
 }
+/* Themen-Kacheln der Bereiche: die Fragenzahl («2473 questions», «2473 domande») ist in FR/IT/EN am Handy breiter als die Kachel
+   und wurde links und rechts abgeschnitten (30.11.). Dann Innenabstand und Schrift so weit verkleinern, dass die Pille passt. */
+function zahlEinpassen(){
+  document.querySelectorAll("#app .thema .n").forEach(el => {
+    const k = el.closest(".thema"); if(!k) return;
+    ["font-size", "padding", "white-space", "line-height"].forEach(p => el.style.removeProperty(p));
+    const frei = k.clientWidth - 4; if(frei < 24 || el.offsetWidth <= frei) return;
+    el.style.setProperty("padding", "3px 6px", "important");
+    const breit = el.offsetWidth; if(breit <= frei) return;
+    const fs = parseFloat(getComputedStyle(el).fontSize) || 10.5, soll = Math.floor(fs * (frei - 12) / (breit - 12) * 10) / 10;
+    el.style.setProperty("font-size", Math.max(8, soll) + "px", "important");
+    if(soll < 8){ el.style.setProperty("white-space", "normal", "important"); el.style.setProperty("line-height", "1.1", "important"); }
+  });
+}
 function alles(){
   if(!app()) { document.documentElement.classList.remove("ep-af-lib", "af-fest"); return; }
   try{ gruss(); }catch(e){}
   try{ stufenEinpassen(); }catch(e){}
+  try{ zahlEinpassen(); }catch(e){}
   try{ themen(); }catch(e){}
   try{ libSperre(); }catch(e){}
   requestAnimationFrame(() => { try{ heuteEinpassen(); }catch(e){} try{ scrollWaechter(); }catch(e){} });
@@ -459,9 +474,10 @@ if(typeof vorRender === "function"){
   window.render = function(){ const r = vorRender.apply(this, arguments); try{ alles(); bald(); setTimeout(alles, 400); }catch(e){} return r; };
 }
 const appEl = document.getElementById("app");
-if(appEl){ new MutationObserver(bald).observe(appEl, {childList:true}); try{ new ResizeObserver(() => { clearTimeout(zeit); zeit = setTimeout(() => { try{ scrollWaechter(); }catch(e){} }, 80); }).observe(appEl); }catch(e){} }
+if(appEl){ new MutationObserver(() => { bald(); queueMicrotask(() => { try{ zahlEinpassen(); }catch(e){} }); }).observe(appEl, {childList:true}); try{ new ResizeObserver(() => { clearTimeout(zeit); zeit = setTimeout(() => { try{ zahlEinpassen(); }catch(e){} try{ scrollWaechter(); }catch(e){} }, 80); }).observe(appEl); }catch(e){} }
 addEventListener("resize", bald);
 addEventListener("orientationchange", bald);
+document.addEventListener("ep:sprache", () => setTimeout(alles, 300));   /* übersetzte Texte sind oft länger (Fragenzahl, Stufen) */
 try{ alles(); setTimeout(alles, 500); }catch(e){}
 })();
 
