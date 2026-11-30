@@ -4192,3 +4192,88 @@ ${W} .spr-themen[data-sp="en"] .spr-thema.spr-thema{border-image-source:url("${E
 ${W} .wdh-gelernt.wdh-gelernt{all:unset;display:inline-flex!important;align-items:center;gap:8px;padding:5px 14px 5px 5px!important;border-radius:999px!important;background:rgba(255,255,255,.96)!important;color:#2E2560!important;font:800 15px Lexend,system-ui,sans-serif!important;text-shadow:none!important;box-shadow:0 4px 10px rgba(30,20,90,.2)!important;border-image:none!important}
 ${W} .wdh-gelernt.wdh-gelernt img{width:30px!important;height:30px!important;padding:4px;box-sizing:border-box;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF6C8,#FFD54A 55%,#E0A800);box-shadow:0 2px 5px rgba(0,0,0,.25);object-fit:contain}
 `; document.head.appendChild(c); })();
+
+/* ===== Ruhige Glanz-Effekte (30.11.): Animationen, die immer laufen, nur noch mit transform und opacity.
+   Vorher (box-shadow, filter, background-position) musste der Browser jedes Bild neu berechnen und malen, am Handy spürbar
+   für Akku und Tempo. Aussehen gleich: Lichtstreifen laufen in einem kleinen Rahmen .ep-lst (overflow:hidden, per JS eingesetzt),
+   Leuchten pulst als eigene Ebene über opacity. Für alle: neue Daueranimationen bitte genauso bauen. ===== */
+(function(){
+  const A = 'html[data-scr="board"] body #app';
+  const ST = "repeating-linear-gradient(-45deg,rgba(255,255,255,.24) 0 10px,rgba(255,255,255,0) 10px 20px)";
+  const STQ = "repeating-linear-gradient(-45deg,rgba(255,255,255,.28) 0 11px,rgba(255,255,255,0) 11px 22px)";
+  const css = document.createElement("style"); css.id = "ep-ruhig-css";
+  css.textContent = `
+/* Lichtstreifen-Rahmen */
+html body #app .ep-lst{position:absolute;overflow:hidden;pointer-events:none;display:block}
+html body #app .ep-lst > i{position:absolute;top:0;bottom:0;left:0;display:block;will-change:transform}
+/* Anmelden/Registrieren-Kacheln: gleicher Streifen wie vorher (300 % breit, von links nach rechts) */
+html body #app .ak-karte::after{animation:none!important;background:none!important}
+html body #app .ak-karte > .ep-lst-ak{inset:-14px;border-radius:22px;z-index:1}
+html body #app .ak-karte > .ep-lst-ak > i{width:300%;background:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.3) 50%,transparent 60%);animation:epLstAk 4.5s ease-in-out infinite}
+@keyframes epLstAk{0%{transform:translateX(-66.667%)}60%,100%{transform:translateX(0)}}
+/* Podest Platz 1: Glanz über dem Block */
+html body #app .p1 .psockel{overflow:hidden}
+html body #app .p1 .psockel::after{right:auto!important;width:250%;background-size:100% 100%!important;animation:epLstPod 3.5s ease-in-out infinite!important;will-change:transform}
+@keyframes epLstPod{0%{transform:translateX(-90%)}60%,100%{transform:translateX(36%)}}
+/* Kinder neben dem Podest: Schaukeln bleibt, das Leuchten ist fest (statt pulsierendem filter) */
+html body .gast.gast{animation:gastWipp 4.2s ease-in-out infinite!important}
+html body .gast.gast:is(.gr,.pgr){animation-delay:-2s!important}
+/* Pokal der Rangliste (Computer): Ring pulst über opacity */
+html body #app .rlpokal{animation:none!important}
+html body #app .rlpokal::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 12px color-mix(in srgb,#FFD34D 22%,transparent),0 18px 36px -10px rgba(224,164,0,.85);opacity:0;animation:epPokalRing 3s ease-in-out infinite;pointer-events:none}
+@keyframes epPokalRing{0%,100%{opacity:0}50%{opacity:1}}
+/* Duell: Play-Knopf leuchtet über eine eigene Ebene */
+html body #app .du3-play{position:relative;animation:none!important}
+html body #app .du3-play::after{content:"";position:absolute;inset:14% 7%;border-radius:999px;box-shadow:0 0 16px 6px rgba(255,214,60,.85);opacity:0;animation:epDuGlow 2.4s ease-in-out infinite;pointer-events:none}
+@keyframes epDuGlow{0%,100%{opacity:0}50%{opacity:1}}
+/* Season-Balken: Leuchten, Lichtstreif und Streifen */
+${A} .stl-bar.stl-bar{animation:none!important}
+${A} .stl-bar.stl-bar > .ep-glow-sb{position:absolute!important;inset:-2px;border-radius:999px;box-shadow:0 0 18px rgba(255,190,60,.85),0 0 36px rgba(232,64,159,.55);opacity:0;animation:epDuGlow 2.6s ease-in-out infinite;pointer-events:none;z-index:0;display:block;height:auto!important;background:none!important}
+${A} .stl-bar.stl-bar::before{animation:none!important;background:none!important}
+${A} .stl-bar.stl-bar > .ep-lst-sb{position:absolute!important;z-index:1;top:0;bottom:0;left:0;width:var(--pos,100%);height:auto!important;border-radius:999px;background:none!important;animation:none!important}
+${A} .stl-bar.stl-bar > .ep-lst-sb > i{position:absolute!important;top:0!important;bottom:0!important;left:0!important;z-index:auto!important;width:40%;background:linear-gradient(100deg,transparent 0 35%,rgba(255,255,255,.65) 48%,transparent 60% 100%);animation:epLstSb 3.2s ease-in-out infinite}
+@keyframes epLstSb{0%{transform:translateX(-90%)}60%,100%{transform:translateX(240%)}}
+${A} .stl-bar.stl-bar > :is(.seg1,.seg2,.seg3){animation:none!important;overflow:hidden;background-size:100% 100%!important}
+${A} .stl-bar.stl-bar > .seg1{background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0) 55%),linear-gradient(90deg,#6A4BFF,#8E5BFF 60%,#B05CFF)!important}
+${A} .stl-bar.stl-bar > .seg2{background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0) 55%),linear-gradient(90deg,#FFB020,#FF8A1F)!important}
+${A} .stl-bar.stl-bar > .seg3{background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0) 55%),linear-gradient(90deg,#FF5FA2,#E8409F)!important}
+${A} .stl-bar.stl-bar > :is(.seg1,.seg2,.seg3)::before{content:"";position:absolute;top:0;bottom:0;left:-28px;right:0;background:${ST};background-size:28px 28px;animation:epStreifenT 1s linear infinite;pointer-events:none;will-change:transform}
+@keyframes epStreifenT{from{transform:translateX(0)}to{transform:translateX(28px)}}
+/* Quiz am Computer: Streifen im Fortschrittsbalken als eigene Ebene */
+html.qq-an body:not(.ep-app) #app > .qtop .bar.ep-balken > i{animation:none!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 50%),linear-gradient(90deg,#FFD43B,#FF9F1C 45%,#FF5FA2 80%,#C04BFF)!important;background-size:100% 100%,100% 100%!important}
+html.qq-an body:not(.ep-app) #app > .qtop .bar.ep-balken > i::before{content:"";position:absolute;top:0;bottom:0;left:-31px;right:0;background:${STQ};background-size:31px 31px;animation:epStreifenQ .9s linear infinite;pointer-events:none;will-change:transform}
+@keyframes epStreifenQ{from{transform:translateX(0)}to{transform:translateX(31px)}}
+/* Quiz am Handy: Knöpfe oben gleich gross, aber grössere Tippfläche (unsichtbar, bis an den Rand der Leiste) */
+@media (max-width:640px){
+  html body.ep-app.ep-s-quiz #app .qnav.qnav{padding-top:9px!important;padding-bottom:9px!important}
+  html body #app .qnav .qnbtn{position:relative}
+  html body #app .qnav .qnbtn::before{content:"";position:absolute;top:-9px;bottom:-9px;left:-2px;right:-2px}
+}
+@media (prefers-reduced-motion:reduce){
+  html body #app .ep-lst > i,html body #app .rlpokal::after,html body #app .du3-play::after,${A} .stl-bar.stl-bar > .ep-glow-sb,${A} .stl-bar.stl-bar > :is(.seg1,.seg2,.seg3)::before,html.qq-an body:not(.ep-app) #app > .qtop .bar.ep-balken > i::before{animation:none!important}
+  html body #app .ep-lst > i{opacity:0}
+}`;
+  document.head.appendChild(css);
+  /* Rahmen für Lichtstreifen einsetzen (einmal pro Kachel/Balken) */
+  const RAHMEN = [[".ak-karte", "ep-lst ep-lst-ak", true], [".stl-bar", "ep-lst ep-lst-sb", true], [".stl-bar", "ep-glow-sb", false]];
+  function setzen(){
+    try{
+      for(const [sel, kl, mitI] of RAHMEN){
+        const erste = kl.split(" ").pop();
+        document.querySelectorAll("#app " + sel).forEach(k => {
+          if(k.querySelector(":scope > ." + erste)) return;
+          const s = document.createElement("span"); s.className = kl; s.setAttribute("aria-hidden", "true");
+          if(mitI) s.appendChild(document.createElement("i"));
+          k.appendChild(s);
+        });
+      }
+    }catch(e){}
+  }
+  let geplant = false;
+  const plan = () => { if(geplant) return; geplant = true; requestAnimationFrame(() => { geplant = false; setzen(); }); };
+  const start = () => { const app = document.getElementById("app"); if(!app) return setTimeout(start, 300);
+    new MutationObserver(m => { if(m.some(x => x.addedNodes.length && [...x.addedNodes].some(n => n.nodeType === 1 && !(n.classList && (n.classList.contains("ep-lst") || n.classList.contains("ep-glow-sb")))))) plan(); }).observe(app, {childList:true, subtree:true});
+    setzen(); };
+  start();
+})();
