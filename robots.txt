@@ -77,12 +77,14 @@ Allow: /manifest.webmanifest
 Allow: /*.js$
 Allow: /*.css$
 Allow: /googlec3047e1f115d7fd6.html
+Allow: /BingSiteAuth.xml
 Allow: /sitemap.xml
 Disallow: /
 
-# ---------- Alle anderen: gesperrt (ausser der Bestätigungsdatei der Google Search Console) ----------
+# ---------- Alle anderen: gesperrt (ausser den Bestätigungsdateien von Google und Bing) ----------
 User-agent: *
 Allow: /googlec3047e1f115d7fd6.html
+Allow: /BingSiteAuth.xml
 Disallow: /
 
 Sitemap: https://easyplay.ch/sitemap.xml
