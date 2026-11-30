@@ -77,7 +77,7 @@ html.ep-boot #epBoot{display:flex;position:fixed;inset:0;z-index:99999;flex-dire
 <link rel="preload" as="image" href="img/kinder.webp">
 <script>/* Versionsprüfung: Ist diese Seite älter als die veröffentlichte Version (alter Speicher, Browser-Cache,
    Homescreen-App), alles Alte löschen und einmal frisch laden. Höchstens einmal pro 10 Minuten. */
-window.EP_BUILD="ep-2026-11-22-01";
+window.EP_BUILD="ep-2026-11-30-01";
 (function(){ try{
   if(window.claude || window.EP_NATIV || !/^https?:$/.test(location.protocol)){ window.__epVer="ok"; return; }   /* App (alles eingebaut) und Vorschau: keine Prüfung */
   /* Prüft, ob auf dem Server eine neuere Version liegt. Läuft beim Laden UND jedes Mal, wenn die Seite
@@ -5480,7 +5480,7 @@ function quizNavHTML(Q){
   const st=qStatus(Q), beantw=st.filter(x=>x.picked!=null).length, mark=st.filter(x=>x.mark).length, cur=st[Q.i];
   return `<div class="qnav">
     <button class="qnbtn" id="qPrev" type="button" ${Q.i===0?"disabled":""} aria-label="Vorherige Frage"><img class="gki" src="img/grafik/sym-zurueck.webp" alt=""> <span class="tlab">Zurück</span></button>
-    <button class="qnbtn mark ${cur.mark?"on":""}" id="qMark" type="button" aria-pressed="${cur.mark}"><img class="gki" src="img/grafik/sym-markieren.webp" alt=""> <span class="tlab">${cur.mark?"Markiert":"Markieren"}</span></button>
+    <button class="qnbtn mark ${cur.mark?"on":""}" id="qMark" type="button" aria-pressed="${cur.mark}" aria-label="Frage markieren"><img class="gki" src="img/grafik/sym-markieren.webp" alt=""> <span class="tlab">${cur.mark?"Markiert":"Markieren"}</span></button>
     <button class="qnbtn" id="qGrid" type="button" aria-expanded="${!!Q.gridOffen}">🧭 <span>${beantw}/${Q.list.length}</span>${mark?` <span class="qnm">🚩${mark}</span>`:""}</button>
     <button class="qnbtn" id="qNext" type="button" ${Q.i===Q.list.length-1?"disabled":""} aria-label="Nächste Frage"><span class="tlab">Weiter</span> <img class="gki" src="img/grafik/sym-weiter.webp" alt=""></button>
     <button class="qnbtn abgabe" id="qAbgabe" type="button">${Q.mode==="test"?"✅ Abgeben":`<img class="gki" src="img/grafik/sym-beenden.webp" alt=""> Beenden`}</button>
@@ -6889,9 +6889,17 @@ function rxBlob(text){ const key=FRAGEN.length+"|"+S.extra.length+"|"+(text===fT
   const offs=new Int32Array(uniq.length), parts=new Array(uniq.length); let pos=0;
   for(let i=0;i<uniq.length;i++){ const t=String(text(uniq[i])).replace(/\n/g," "); offs[i]=pos; parts[i]=t; pos+=t.length+3; }
   return RXB[key]={uniq, offs, big:parts.join(" .\n")}; }
-function rxTreffer(uniq,text,re,max,ok){ const {uniq:U,offs,big}=rxBlob(text);
+/* Vorberechneter Index (bibidx.js): nur die Zuordnung Nummer → Frage nötig, nicht der grosse Suchtext.
+   Vorher wurde der grosse Text trotzdem gebaut (rund 0,6 s, am Handy 2 bis 3 s beim Start, wegen der Seitenzahl auf der Startseite). */
+const RXN={key:"", map:null};
+function rxNrMap(){ const key=FRAGEN.length+"|"+S.extra.length; if(RXN.key===key && RXN.map) return RXN.map;
+  const seen=new Set(), m=new Map(); const add=f=>{ if(seen.has(f.q)) return; seen.add(f.q); const k=f.nr!=null?f.nr:"q:"+f.q; if(!m.has(k)) m.set(k,f); };
+  for(const f of FRAGEN) add(f); for(const f of S.extra) add(f);
+  RXN.key=key; RXN.map=m; return m; }
+function rxTreffer(uniq,text,re,max,ok){
   const P=window.EP_BIBIDX; if(P && P.r){ const r=P.r[re.source+"/"+re.flags+"/"+max+"/"+(text===fTextM?"m":"t")+(ok?"/o":"")];
-    if(r){ const b=rxBlob(text); if(!b.nrMap){ b.nrMap=new Map(); for(const f of U){ const k=f.nr!=null?f.nr:"q:"+f.q; if(!b.nrMap.has(k)) b.nrMap.set(k,f); } } return r.map(x=>b.nrMap.get(x)).filter(Boolean); } }
+    if(r){ const m=rxNrMap(); return r.map(x=>m.get(x)).filter(Boolean); } }
+  const {uniq:U,offs,big}=rxBlob(text);
   const g=new RegExp(re.source, re.flags.replace(/[gy]/g,"")+"g"); const out=[]; let m;
   while(out.length<max && (m=g.exec(big))){ let lo=0,hi=offs.length-1; const p=m.index; while(lo<hi){ const mid=(lo+hi+1)>>1; if(offs[mid]<=p) lo=mid; else hi=mid-1; }
     const f=U[lo]; if(!ok||ok(f)) out.push(f); g.lastIndex = lo+1<offs.length ? Math.max(g.lastIndex+(m[0].length?0:1), offs[lo+1]) : big.length; }
@@ -6988,7 +6996,7 @@ const JURA_TOP = ["Chasseral","Creux du Van","Weissenstein","Mont Tendre","La D�
 function jsonRx(name){ return new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")); }
 function passSeiten(uniq,text){ return PAESSE.map(([titel,wiki,h,kt,verb,re])=>({typ:"fr", titel, wiki, gipfel:{h,kt,art:"pass",verb}, fragen:rxTreffer(uniq,text,(re||jsonRx(titel)),40)})); }
 function juraKapitel(){
-  const alle=[...FRAGEN,...S.extra]; const seen=new Set(); const uniq=alle.filter(f=>{ if(seen.has(f.q)) return false; seen.add(f.q); return true; });
+  const uniq=null;   /* rxTreffer sucht selbst über alle Fragen, die Liste hier war doppelte Arbeit */
   const text=fTextM;
   const ueber={typ:"fr", titel:"Jura (Überblick)", wiki:"Jura (Gebirge)", fragen:rxTreffer(uniq,text,/Juragebirge|Faltenjura|Kettenjura|Tafeljura|\bJura\b[^.]{0,40}(Gebirge|Kette|Bogen|Kalk|Höhenzug)/,40)};
   return [ueber, ...JURA.map(([titel,wiki,h,kt,geb,re])=>({typ:"fr", titel, wiki, gipfel:{h,kt,geb,art:/Pass/.test(geb)?"pass":"jura", verb:/Pass/.test(geb)?geb.replace(/ \(Pass\)/,""):""}, fragen:rxTreffer(uniq,text,(re||jsonRx(titel)),40)}))].sort((a,b)=>a.titel.localeCompare(b.titel,"de"));
@@ -7114,7 +7122,7 @@ function steckHTML(s){
     ${g.text?`<p>${esc(g.text)}</p>`:""}</div>`;
 }
 function chKapitel(){
-  const alle=[...FRAGEN,...S.extra]; const seen=new Set(); const uniq=alle.filter(f=>{ if(seen.has(f.q)) return false; seen.add(f.q); return true; });
+  const uniq=null;   /* rxTreffer sucht selbst über alle Fragen, die Liste hier war doppelte Arbeit */
   const text=fTextM;
   const such=re=>rxTreffer(uniq,text,re,40);
   const sortiere=a=>a.sort((x,y)=>x.titel.localeCompare(y.titel,"de"));
@@ -7162,7 +7170,7 @@ const EXTRA_KAP = {
 };
 function istSonderKapitel(id){ return ["alpen","jura","ch_behoerden","ch_sicherheit","ch_betriebe"].includes(id) || String(id).startsWith("x_"); }
 function extraKapitel(bid){
-  const alle=[...FRAGEN,...S.extra]; const seen=new Set(); const uniq=alle.filter(f=>{ if(seen.has(f.q)) return false; seen.add(f.q); return true; });
+  const uniq=null;   /* rxTreffer sucht selbst über alle Fragen, die Liste hier war doppelte Arbeit */
   const text=fText;
   const rx=t=>{ const w=t.replace(/\s*\(.*\)$/,"").trim(); if(w.length<4) return null; return new RegExp("(?<![A-Za-zÄÖÜäöü])"+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?![a-zäöü])"); };
   return Object.entries(EXTRA_KAP).filter(([,k])=>k.buch===bid).map(([id,k])=>({id, titel:k.titel, emo:k.emo,
@@ -7320,7 +7328,7 @@ const ALPEN_SEITEN = [
   ["Lawinen","Lawine",/lawine/i]
 ];
 function alpenKapitel(){
-  const alle=[...FRAGEN,...S.extra]; const seen=new Set(); const uniq=alle.filter(f=>{ if(seen.has(f.q)) return false; seen.add(f.q); return true; });
+  const uniq=null;   /* rxTreffer sucht selbst über alle Fragen, die Liste hier war doppelte Arbeit */
   const text=fTextM;
   return [...ALPEN_SEITEN.map(([titel,wiki,re])=>({typ:"fr", titel, wiki, fragen:rxTreffer(uniq,text,re,40)})), ...gipfelSeiten(uniq,text), ...passSeiten(uniq,text), ...bahnSeiten(uniq,text)].sort((a,b)=>a.titel.localeCompare(b.titel,"de"));
 }
@@ -7499,8 +7507,8 @@ function renderLibSeite(){
     <article class="libart buchseite" style="--bf:${B.farbe}">
       <div class="skopf"><span>${esc(B.titel)} · ${esc(s.kap.titel)}</span><span>Seite ${s.nr} von ${D.seiten.length}</span></div>
       <nav class="obennav" aria-label="Seiten blättern">
-        <button type="button" class="onav vor" id="oVor" ${vor?"":"disabled"} ${vor?`title="Vorherige Seite: ${esc(vor.titel)}"`:""}><span class="opfeil">←</span><span class="otext"><small>${vor?`S. ${vor.nr}`:"Anfang"}</small><b>${vor?esc(vor.titel):"Keine vorherige Seite"}</b></span></button>
-        <button type="button" class="onav nach" id="oNach" ${nach?"":"disabled"} ${nach?`title="Nächste Seite: ${esc(nach.titel)}"`:""}><span class="otext"><small>${nach?`S. ${nach.nr}`:"Ende"}</small><b>${nach?esc(nach.titel):"Keine weitere Seite"}</b></span><span class="opfeil">→</span></button>
+        <button type="button" class="onav vor" id="oVor" ${vor?"":"disabled"} ${vor?`title="Vorherige Seite: ${esc(vor.titel)}"`:""}><span class="opfeil">←</span><span class="otext"><small>${vor?`S. ${vor.nr}`:"Anfang"}</small><b>${vor?esc(vor.titel):"Erste Seite"}</b></span></button>
+        <button type="button" class="onav nach" id="oNach" ${nach?"":"disabled"} ${nach?`title="Nächste Seite: ${esc(nach.titel)}"`:""}><span class="otext"><small>${nach?`S. ${nach.nr}`:"Ende"}</small><b>${nach?esc(nach.titel):"Letzte Seite"}</b></span><span class="opfeil">→</span></button>
       </nav>
       <header><h1>${esc(s.titel)}</h1>${artSprachen()}</header>
       ${LIB.vonQuiz&&S.quiz?`<div class="zurueckquiz"><button class="big gold" id="zumQuiz" type="button">↩️ Zurück zum Quiz (Frage ${S.quiz.i+1} von ${S.quiz.list.length})</button></div>`:""}
@@ -8132,8 +8140,11 @@ function renderHistorie(){
   $("#hNochmal") && ($("#hNochmal").onclick=()=>{ if(x.themaId==="zufall") startZufall(); else { S.thema=THEMA[x.themaId]; S.bereich=S.thema.bereich; go("mode"); } });
 }
 
-function ohneStrich(t){ if(typeof t!=="string") return t; return t.replace(/(\d)\s*[–—]\s*(\d)/g,"$1 bis $2").replace(/([.!?:;,])\s*[–—]\s*/g,"$1 ").replace(/(^|[\n(\["'])\s*[–—]\s*/g,"$1").replace(/\s+[–—]\s*$/g,"").replace(/\s+[–—]\s+/g,", ").replace(/[–—]/g,"-"); }
-function frageOhneStrich(f){ return {...f, q:ohneStrich(f.q), a:Array.isArray(f.a)?f.a.map(ohneStrich):f.a, e:ohneStrich(f.e), m:ohneStrich(f.m)}; }
+function ohneStrich(t){ if(typeof t!=="string" || (t.indexOf("–")<0 && t.indexOf("—")<0)) return t; return t.replace(/(\d)\s*[–—]\s*(\d)/g,"$1 bis $2").replace(/([.!?:;,])\s*[–—]\s*/g,"$1 ").replace(/(^|[\n(\["'])\s*[–—]\s*/g,"$1").replace(/\s+[–—]\s*$/g,"").replace(/\s+[–—]\s+/g,", ").replace(/[–—]/g,"-"); }
+/* Schnell: ohne Gedankenstrich bleibt die Frage, wie sie ist (keine Kopie von 129'000 Fragen beim Start) */
+const hatStrich = x => typeof x==="string" && (x.indexOf("–")>=0 || x.indexOf("—")>=0);
+function frageOhneStrich(f){ if(!hatStrich(f.q) && !hatStrich(f.e) && !hatStrich(f.m) && !(Array.isArray(f.a) && f.a.some(hatStrich))) return f;
+  return {...f, q:ohneStrich(f.q), a:Array.isArray(f.a)?f.a.map(ohneStrich):f.a, e:ohneStrich(f.e), m:ohneStrich(f.m)}; }
 /* ================= Konten: E-Mail + Passwort, Google, Facebook, Apple, Microsoft ================= */
 /* Microsoft heisst bei Supabase "azure" (Feld oauth). Azure braucht zusätzlich scopes:"email", sonst fehlt die E-Mail-Adresse. */
 const AUTH = { sb:null, bereit:false, modus:"lokal", user:null, regZu:false };
