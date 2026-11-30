@@ -77,7 +77,7 @@ html.ep-boot #epBoot{display:flex;position:fixed;inset:0;z-index:99999;flex-dire
 <link rel="preload" as="image" href="img/kinder.webp">
 <script>/* Versionsprüfung: Ist diese Seite älter als die veröffentlichte Version (alter Speicher, Browser-Cache,
    Homescreen-App), alles Alte löschen und einmal frisch laden. Höchstens einmal pro 10 Minuten. */
-window.EP_BUILD="ep-2026-11-30-10";
+window.EP_BUILD="ep-2026-11-30-11";
 (function(){ try{
   if(window.claude || window.EP_NATIV || !/^https?:$/.test(location.protocol)){ window.__epVer="ok"; return; }   /* App (alles eingebaut) und Vorschau: keine Prüfung */
   /* Prüft, ob auf dem Server eine neuere Version liegt. Läuft beim Laden UND jedes Mal, wenn die Seite
@@ -6131,13 +6131,13 @@ function txIndex(){
 // alte Textdateien aus dem Datenspeicher entfernen, die der aktuelle Index nicht mehr kennt
 function txAufraeumen(j){ try{ if(!window.caches) return; const gut=new Set(j.d.map(d=>d.split("/").pop()));
   caches.has("epoff-daten").then(h=>h && caches.open("epoff-daten").then(c=>c.keys().then(ks=>ks.forEach(r=>{ const m=/\/tx\/([^/?#]+)$/.exec(new URL(r.url).pathname); const akt=String((window.EP_CONFIG||{}).texteIndex||"").split("/").pop(); if(m && (m[1].startsWith("index-") ? m[1]!==akt : !gut.has(m[1]))) c.delete(r); })))).catch(()=>{}); }catch(e){} }
-function txDatei(i){ const d=TXL.idx&&TXL.idx.d[i]; if(!d) return Promise.resolve(); return TXL.dateien[d] || (TXL.dateien[d]=ladeTexteTeil(d).then(async ok=>{ if(ok===false) delete TXL.dateien[d]; else await txuDatei(d); return ok; })); }
+function txDatei(i){ const d=TXL.idx&&TXL.idx.d[i]; if(!d) return Promise.resolve(); return TXL.dateien[d] || (TXL.dateien[d]=ladeTexteTeil(d).then(async ok=>{ if(ok===false) delete TXL.dateien[d]; else { await txuDatei(d); if(ok&&ok.spaeter) txNeuZeichnen(ok); } return ok; })); }
 /* Bibliothek in anderen Sprachen (Nov. 2026): zu jeder Datei tx/<buch>-<n>-<hash>.json gibt es pro Sprache eine Übersetzung
    welten/i18n/<l>/tx/<buch>-<n>-<hash>.json = { schlüssel: {t, teile} } (Liste in welten/i18n/index.json unter "bib").
    Ist eine andere Sprache gewählt, ersetzen die übersetzten Teile S.teile/S.texte; zurück auf Deutsch kommen die deutschen aus FT.
    Die übersetzten Titel (deutsch → Sprache) gehen als Zusatz-Wörterbuch an i18n.js (EP_I18N.zusatz), das die Titel überall übersetzt.
    Übersetzte Artikeltexte tragen data-txu, damit i18n.js sie nicht nochmals anfasst. */
-const TXU={ix:null, ixP:null, d:{}, t:{}, ti:{}};
+const TXU={ix:null, ixP:null, d:{}, t:{}, ti:{}, ok:new Set()};
 function txSpr(){ try{ return (window.EP_I18N&&EP_I18N.sprache())||"de"; }catch(e){ return "de"; } }
 function txuIndex(){ if(!TXU.ixP) TXU.ixP=fetch("welten/i18n/index.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{ TXU.ix=(j&&j.bib)||{}; if(!j) setTimeout(()=>{ TXU.ixP=null; },5000); return TXU.ix; }); return TXU.ixP; }
 const txBasis=d=>String(d).split("/").pop().replace(/-[0-9a-f]{8}\.json$/,"");
@@ -6147,11 +6147,21 @@ function txuTitel(l){ l=l||txSpr(); if(l==="de") return Promise.resolve(null); i
   return TXU.ti[l]; }
 function txuDatei(datei,l){ l=l||txSpr(); if(l==="de") return Promise.resolve();
   return txuIndex().then(ix=>{ const p=ix[l]&&ix[l].tx&&ix[l].tx[txBasis(datei)]; if(!p) return; const sch=l+"|"+p; if(TXU.t[sch]) return TXU.t[sch];
-    return (TXU.t[sch]=fetch(p).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{ if(!j){ delete TXU.t[sch]; return; }
-      Object.assign(TXU.d[l]||(TXU.d[l]={}), j); const ks=Object.keys(j); if(l===txSpr()){ txuAnwenden(ks); txNeuZeichnen(ks); } })); }); }
+    return (TXU.t[sch]=fetch(p).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{ TXU.ok.add(sch); const kc=l===txSpr()?txOffenIn(datei):null; if(!j){ delete TXU.t[sch]; if(kc) txNeuZeichnen([kc]); return; }
+      Object.assign(TXU.d[l]||(TXU.d[l]={}), j); const ks=Object.keys(j); if(l===txSpr()){ txuAnwenden(ks); txNeuZeichnen(kc?ks.concat(kc):ks); } })); }); }
+/* Schlüssel der offenen Bibliotheksseite, wenn ihr Text in dieser Datei steht (dann nach der Übersetzung neu zeichnen, auch ohne Übersetzung der Seite) */
+function txOffenIn(datei){ try{ if(!/seite$/.test(S.screen||"") || !LIB.buch || !TXL.idx) return null; const s=buchDaten(LIB.buch).seiten.find(x=>x.nr===LIB.seite); if(!s) return null;
+  const k=seiteKey(s), i=TXL.idx.k[k]; return i!=null && TXL.idx.d[i]===datei ? k : null; }catch(e){ return null; } }
 function txuFlach(T){ return [T.einleitung,...(T.wichtigste||[]),...(T.abschnitte||[]).map(a=>a.text),...[].concat(T.gewusst||[])].filter(Boolean).join(" ").replace(/\*\*/g,""); }
 function txuAnwenden(keys){ const l=txSpr(), D=TXU.d[l]; for(const k of (keys||Object.keys(FT.te))){ const u=l!=="de"&&D&&D[k];
   if(u&&u.teile){ S.teile[k]=u.teile; S.texte[k]=txuFlach(u.teile); } else if(FT.te[k]){ S.teile[k]=FT.te[k]; S.texte[k]=FT.t[k]; } } }
+/* Andere Sprache (30.11.): kommt zu dieser Textdatei gleich die Übersetzung (txuDatei), den deutschen Text nicht zuerst kurz zeigen;
+   gezeichnet wird nach der Übersetzung (txDatei), auch wenn sie fehlt oder nicht kommt. */
+function txuFolgt(datei){ const l=txSpr(); if(l==="de" || !TXU.ix) return false; return !!(TXU.ix[l]&&TXU.ix[l].tx&&TXU.ix[l].tx[txBasis(datei)]); }
+/* Wartet die Seite k noch auf ihre Übersetzung (Datei geladen oder fehlgeschlagen = nicht mehr warten)? Dann zeigt die Bibliothek
+   den Hinweis statt kurz den deutschen Text, z. B. wenn gerade die übrigen Stufen fertig geladen sind und neu gezeichnet wird. */
+function txuWartet(k){ const l=txSpr(); if(l==="de" || txuAktiv(k) || !TXL.idx || TXL.idx.k[k]==null) return false; const d=TXL.idx.d[TXL.idx.k[k]];
+  if(!d || !txuFolgt(d)) return false; return !TXU.ok.has(l+"|"+TXU.ix[l].tx[txBasis(d)]); }
 function txuAktiv(k){ const l=txSpr(); return l!=="de" && !!(TXU.d[l]&&TXU.d[l][k]); }
 document.addEventListener("ep:sprache",()=>{ const l=txSpr(); txuAnwenden(); if(l!=="de"){ txuTitel(l); Object.keys(TXL.dateien).forEach(d=>txuDatei(d,l)); }
   try{ RL.aPool=null; }catch(e){} try{ if(/^(lib|lbib)/.test(S.screen||"") && !document.getElementById("reels")) render(); }catch(e){} });
@@ -6232,6 +6242,19 @@ function fstEinsetzen(zeilen, mitPlatzhalternAusser){
   FRAGEN.push(...LOGOFRAGEN.filter(f=>!da.has(f.img)));
 }
 /* Neu zeichnen, ausser jemand tippt gerade in ein Feld (sonst gingen Eingabe und Cursor verloren) */
+/* Bibliothek offen, während weitere Stufen dazukommen (30.11.): die Seitennummern verschieben sich, darum die offene Seite und den
+   Zurück-Verlauf über den Seitenschlüssel festhalten und danach wieder auf dieselben Artikel setzen (sonst stand plötzlich ein
+   anderer Artikel da, z. B. «Machine d’Anticythère» statt «Albert Einstein»). */
+function fstSeiteMerken(){
+  try{ if(typeof LIB==="undefined" || !LIB.buch) return null;
+    const merk=(b,nr)=>{ try{ const s=buchDaten(b).seiten.find(x=>x.nr===nr); return s?{b, key:seiteKey(s), titel:s.titel}:null; }catch(e){ return null; } };
+    return { seite: LIB.seite!=null ? merk(LIB.buch, LIB.seite) : null, verlauf: (LIB.verlauf||[]).map(v=>merk(v.b, v.nr)) };
+  }catch(e){ return null; } }
+function fstSeiteWieder(m){
+  if(!m) return;
+  const finde=x=>{ if(!x) return null; try{ const sl=buchDaten(x.b).seiten; const s=sl.find(y=>seiteKey(y)===x.key) || sl.find(y=>y.titel===x.titel); return s?s.nr:null; }catch(e){ return null; } };
+  try{ if(m.seite && LIB.buch===m.seite.b){ const nr=finde(m.seite); if(nr!=null) LIB.seite=nr; }
+    if(Array.isArray(LIB.verlauf) && m.verlauf.length===LIB.verlauf.length) LIB.verlauf.forEach((v,i)=>{ const nr=finde(m.verlauf[i]); if(nr!=null) v.nr=nr; }); }catch(e){} }
 function fstZeichnen(){ const a=document.activeElement; if(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.closest && a.closest("#app")) return; try{ render(); }catch(e){} }
 async function ladeFragenStufen(){
   const idx=await fragenStufenIndex(); if(!idx) return false;
@@ -6243,12 +6266,13 @@ async function ladeFragenStufen(){
   FST.aktiv=true;
   const zeilenEigen=await P[eigen];
   if(fehlt || !zeilenEigen.length){ FST.aktiv=false; return false; }
-  fstEinsetzen(zeilenEigen, eigen); FST.da.add(eigen);
+  const merk1=fstSeiteMerken(); fstEinsetzen(zeilenEigen, eigen); FST.da.add(eigen); fstSeiteWieder(merk1);
   fstZeichnen();
   const rest=await Promise.all(reihe.slice(1).map(l=>P[l]));
   if(fehlt){ FST.aktiv=false; return false; }   /* ein Teil fehlt auch nach dem zweiten Versuch: alles auf dem alten Weg laden */
   const nachStufe={}; nachStufe[eigen]=zeilenEigen; reihe.slice(1).forEach((l,i)=>{ nachStufe[l]=rest[i]; });
-  fstEinsetzen(fstMischen([1,2,3].map(l=>nachStufe[l]||[])), 0); reihe.forEach(l=>FST.da.add(l)); FST.aktiv=false; S.fragenQuelle="stufen";
+  const merk2=fstSeiteMerken(); fstEinsetzen(fstMischen([1,2,3].map(l=>nachStufe[l]||[])), 0); reihe.forEach(l=>FST.da.add(l)); FST.aktiv=false; S.fragenQuelle="stufen";
+  fstSeiteWieder(merk2);
   fstZeichnen(); buecherVorwaermen();
   try{ fragenFertig(); }catch(e){}
   /* Die alten Dateien fragen-1…20.json werden nicht mehr gebraucht: aus dem Datenspeicher des Service Workers löschen (spart rund 55 MB) */
@@ -7600,7 +7624,7 @@ function renderLibSeite(){
   else {
     const merk=[...new Set(s.fragen.map(f=>f.m).filter(m=>m && !/ = |→|^[^:]{1,45}: /.test(m)))];
     if(s.teile && !S.texte[seiteKey(s)]){ const T=s.teile; S.teile[seiteKey(s)]=T; S.texte[seiteKey(s)]=[T.einleitung,...T.wichtigste,...T.abschnitte.map(a=>a.text),...T.gewusst].join(" ").replace(/\*\*/g,""); }
-    const txt=S.texte[seiteKey(s)];
+    const txt=txuWartet(seiteKey(s))?null:S.texte[seiteKey(s)];
     const adminLeiste = S.canEdit ? `<div class="adminleiste"><span>🛠️ Nur für dich sichtbar</span>${S.sample ? `<button class="big ${txt?"alt":"gold"} small" id="textGen" type="button" ${TX.run?"disabled":""}>${txt?(S.teile[seiteKey(s)]?.v===2?"🔄 Text neu erstellen":"🔄 Ausführlich neu erstellen"):"✨ Ausführliche Beschreibung erstellen"}</button>` : `<span class="help">Die KI ist hier nicht verfügbar.</span>`}<p class="status" id="textSt" aria-live="polite"></p></div>` : "";
     const beschr = adminLeiste + (txt ? textHTML(seiteKey(s))
       : `<div class="beschr leer"><p>📝 Eine ausführliche Beschreibung zu «${esc(s.titel)}» folgt bald. Bis dahin findest du unten die wichtigsten Fakten.</p><p class="tx-neu-hinweis"><b>Wird der Text nicht angezeigt? Bitte lade die Seite neu.</b></p><button class="big gold small tx-neu-knopf" type="button" data-txneu="${esc(seiteKey(s))}">🔄 Seite neu laden</button></div>`);
@@ -7902,7 +7926,7 @@ function blickListe(merk,key){
 const FT={t:{},bi:{},te:{}};
 function ftMischen(){ for(const k in FT.t){ if(!S.texte[k] || S.texte[k].length<1500){ S.texte[k]=FT.t[k]; if(FT.te[k]) S.teile[k]=FT.te[k]; if(FT.bi[k]) S.bilder[k]=FT.bi[k]; } }  korrAnwenden(); if(txSpr()!=="de") txuAnwenden(); }
 async function ladeTexteDatei(){ const cfg=window.EP_CONFIG||{}; await Promise.all((cfg.texteDateien2||["texte2-1.json","texte2-2.json","texte2-3.json","texte2-4.json"]).map(f=>ladeTexteTeil(f))); }
-async function ladeTexteTeil(datei){ try{ let r=await fetch(datei,{cache:"force-cache"}).catch(()=>null); if(!r||!r.ok) r=await fetch(datei); if(!r.ok) return false; const tj=await r.json(); for(const [k,v] of Object.entries(tj||{})){ const T=v&&v.teile; if(!T||!T.einleitung) continue; FT.te[k]=T; FT.t[k]=[T.einleitung,...(T.wichtigste||[]),...(T.abschnitte||[]).map(a=>a.text),...[].concat(T.gewusst||[])].filter(Boolean).join(" ").replace(/\*\*/g,""); if(Array.isArray(v.bilder)&&v.bilder.length) FT.bi[k]=v.bilder; } ftMischen(); txNeuZeichnen(Object.keys(tj||{})); return true; }catch(e){ return false; } }
+async function ladeTexteTeil(datei){ try{ let r=await fetch(datei,{cache:"force-cache"}).catch(()=>null); if(!r||!r.ok) r=await fetch(datei); if(!r.ok) return false; const tj=await r.json(); for(const [k,v] of Object.entries(tj||{})){ const T=v&&v.teile; if(!T||!T.einleitung) continue; FT.te[k]=T; FT.t[k]=[T.einleitung,...(T.wichtigste||[]),...(T.abschnitte||[]).map(a=>a.text),...[].concat(T.gewusst||[])].filter(Boolean).join(" ").replace(/\*\*/g,""); if(Array.isArray(v.bilder)&&v.bilder.length) FT.bi[k]=v.bilder; } const ks=Object.keys(tj||{}); ftMischen(); if(txSpr()!=="de") await txuIndex().catch(()=>null); if(txuFolgt(datei)) ks.spaeter=true; else txNeuZeichnen(ks); return ks; }catch(e){ return false; } }
 /* Nach dem Laden von Texten neu zeichnen, aber nur wenn es die offene Ansicht betrifft.
    In der Suche das Suchfeld samt Cursor behalten (sonst schliesst sich auf dem Handy die Tastatur). */
 /* Bibliothek: Knopf «Seite neu laden», wenn ein Artikeltext fehlt. Holt den Text nochmals (ohne Speicher),
