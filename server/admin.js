@@ -162,7 +162,7 @@ export async function adminAnfrage(req, res, pfad, wurzel) {
 /* Protokoll für Admin-Funktionen, die etwas ändern (aufgerufen aus rest.js nach Erfolg) */
 const NUR_LESEN = new Set(["admin_benutzer", "admin_benutzer_profil", "admin_fehlermeldungen", "admin_kommentare", "admin_liga_klassen",
   "admin_statistik", "admin_ip_pruefen", "admin_namen", "admin_spiele", "admin_sicherheit", "admin_einstellungen", "admin_protokoll_lesen", "admin_notiz",
-  "admin_rangliste", "admin_vorschlaege", "admin_antworten", "admin_antworten_summe", "admin_lehrer_detail", "admin_qeels_top"]);
+  "admin_rangliste", "admin_vorschlaege", "admin_antworten", "admin_antworten_summe", "admin_antwort_frage", "admin_lehrer_detail", "admin_qeels_top"]);
 export function adminAktionMerken(name, person, args) {
   if (!person || !/^admin_/.test(name) || NUR_LESEN.has(name)) return;
   const d = {}; for (const [k, v] of Object.entries(args || {})) d[k] = typeof v === "string" ? v.slice(0, 300) : v;

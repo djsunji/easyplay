@@ -614,6 +614,87 @@ tr.geaendert td:first-child{box-shadow:inset 3px 0 0 var(--wap)}
 .bild .bfakt{color:var(--mu)}
 .balkenlang{height:10px;background:var(--li);border-radius:5px;overflow:hidden;margin:6px 0 2px}.balkenlang i{display:block;height:100%;background:var(--ak)}
 select{max-width:100%}
+/* Liste und Detail: am breiten Bildschirm bleibt das Detail beim Scrollen der Liste sichtbar und scrollt in sich */
+@media (min-width:1200px){
+  .nv-liste-detail>.nv-detail{position:sticky;top:calc(16px + var(--aeh, 0px));max-height:calc(100vh - 32px - var(--aeh, 0px));overflow-y:auto;overscroll-behavior:contain}
+  .nv-liste-detail>.nv-detail>*{flex-shrink:0}
+}
+/* Prüfen: ein Eintrag mit den zwei häufigsten Entscheiden (nur Handy und iPad, am Computer steht das Detail daneben) */
+.pr-fall{border-bottom:1px solid var(--li)}
+.pr-fall:last-child{border-bottom:0}
+.pr-fall>.pr-eintrag{border-bottom:0}
+.pr-fall.an{background:var(--akh)}
+.pr-schnell{display:none}
+@media (max-width:1199px){
+  .pr-schnell{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 20px 14px 68px}
+  .pr-schnell .k{min-height:44px;white-space:normal;text-align:center;line-height:1.2}
+}
+@media (max-width:699px){
+  .pr-schnell{padding:0 16px 14px}
+  /* Handy: Kopf knapp, Reiter in einer Zeile zum Wischen */
+  #nvUnter{display:none}
+  .nv-kopf{align-items:center;gap:10px 12px}
+  .nv-kopf .titel{flex:1 1 auto}
+  .nv-reiter{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-16px;margin-right:-16px;padding:0 16px;scroll-padding:0 16px}
+  .nv-reiter::-webkit-scrollbar{display:none}
+  .nv-reiter button{flex:none}
+}
+/* Inhalte › Fragen */
+.ff-raster{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px;align-items:start}
+.ff-tab{width:100%;border:0;border-radius:0;font-size:14px}
+.ff-tab th{padding:10px 14px;white-space:nowrap}
+.ff-tab td{padding:11px 14px;vertical-align:top}
+.ff-tab tbody tr{cursor:pointer}
+.ff-tab tbody tr:hover td{background:var(--fl2)}
+.ff-tab tbody tr.an td{background:var(--akh)}
+.ff-tab thead tr:first-child th:first-child{border-top-left-radius:17px}.ff-tab thead tr:first-child th:last-child{border-top-right-radius:17px}
+.ff-tab .nr{width:64px;color:var(--mu);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ff-tab .st{width:56px}
+.ff-tab .th{width:150px;font-size:13px;color:var(--tx2)}
+.ff-tab .ri{width:150px;font-size:13px}
+.ff-tab tr.weg td{text-decoration:line-through;color:var(--mu)}
+.ff-punkt{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--wap);margin-left:6px;vertical-align:middle}
+.ff-stufe{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;font-size:12px;font-weight:600}
+.ff-stufe.s1{background:var(--okh);color:var(--ok)}.ff-stufe.s2{background:var(--blh);color:var(--blt)}.ff-stufe.s3{background:var(--wah);color:var(--wa)}
+.ff-detail .nv-karte-kopf h2{font-size:16px}
+.ff-form{display:grid;gap:14px;padding:16px 20px 20px}
+.ff-f{display:grid;gap:6px;min-width:0}
+.ff-f>label,.ff-f>.lab{font-size:12.5px;font-weight:600;color:var(--tx2)}
+.ff-zwei{display:flex;flex-wrap:wrap;gap:12px}
+.ff-zwei>.ff-f:first-child{flex:2 1 250px}.ff-zwei>.ff-f:last-child{flex:1 1 130px}
+.ff-form textarea{min-height:44px;field-sizing:content;resize:vertical}
+.ff-form select,.ff-form input[type=text]{width:100%}
+.ff-antw{display:flex;align-items:center;gap:10px}
+.ff-antw input{flex:1;min-width:0}
+.ff-antw .mark{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex:none;font-size:12px;font-weight:600;background:var(--fl2);border:1px solid var(--li);color:var(--mu)}
+.ff-antw.richtig .mark{background:var(--okh);border-color:transparent;color:var(--ok)}
+.ff-antw.richtig input{border-color:var(--okp)}
+.ff-spiel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:10px}
+.ff-spiel>div{padding:10px 12px;border-radius:12px;background:var(--fl2);border:1px solid var(--li)}
+.ff-spiel b{display:block;font-size:18px;font-weight:600}
+.ff-spiel span{display:block;font-size:12.5px;color:var(--mu)}
+.ff-sprachen{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ff-mehr>summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--tx2);min-height:32px;display:flex;align-items:center;gap:6px;list-style:none}
+.ff-mehr>summary::-webkit-details-marker{display:none}
+.ff-mehr>summary svg{transition:transform .15s}.ff-mehr[open]>summary svg{transform:rotate(90deg)}
+.ff-mehr[open]>summary{margin-bottom:10px}
+.ff-mehr>div{display:grid;gap:14px}
+.ff-fuss{position:sticky;bottom:0;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 20px;border-top:1px solid var(--li);background:var(--fl)}
+.ff-fuss .rechts{margin-left:auto}
+@media (max-width:1199px){.ff-raster{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:899px){.ff-fuss{bottom:calc(88px + env(safe-area-inset-bottom))}}
+@media (max-width:699px){
+  .ff-tab thead{display:none}
+  .ff-tab,.ff-tab tbody,.ff-tab tr{display:block;width:100%}
+  .ff-tab tr{padding:10px 16px;border-bottom:1px solid var(--li)}
+  .ff-tab tbody tr:last-child{border-bottom:0}
+  .ff-tab td,.ff-tab td.nr,.ff-tab td.st,.ff-tab td.th,.ff-tab td.ri{display:block;border:0!important;padding:2px 0;width:auto;background:none!important}
+  .ff-tab td.nr,.ff-tab td.st,.ff-tab td.th{display:inline-block;margin-right:8px;vertical-align:middle}
+  .ff-tab td.ri::before{content:"Richtig: ";color:var(--mu)}
+  .ff-tab tr.an{background:var(--akh)}
+  .ff-form{padding:14px 16px 16px}
+  .ff-fuss{padding:10px 16px}
+}
 </style>
 </head>
 <body>
@@ -848,6 +929,8 @@ const ICON = {
   links:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>',
   neu:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg>',
   stift:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>',
+  plus:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  haken:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>',
   stern:'<svg class="po-ico po-stern" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-label="mit Stern"><path d="m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>',
   sternLeer:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>',
   klammer:'<svg class="po-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-label="mit Anhang"><path d="m20 11-8.5 8.5a5 5 0 0 1-7-7L13 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L14 7"/></svg>',
@@ -892,6 +975,8 @@ function aenderungenZeigen(){
   $("#aenderungen").classList.toggle("da", n > 0);
   $("#aeText").textContent = n + (n === 1 ? " Änderung" : " Änderungen") + " nicht gespeichert";
 }
+// Höhe der Änderungsleiste: Details, die beim Scrollen stehen bleiben, rutschen darunter
+new ResizeObserver(() => { const h = $("#aenderungen").offsetHeight; document.documentElement.style.setProperty("--aeh", h ? h + 8 + "px" : "0px"); }).observe($("#aenderungen"));
 function zaehlerZeigen(){
   const p = ZAEHLER.pruefen || 0;
   $$('[data-n="pruefen"]').forEach(el => el.textContent = p ? zahl(p) : "");
@@ -904,7 +989,9 @@ function navZeichnen(){
   $(".nv-kopf").hidden = TAB === "uebersicht";
   $("#nvTitel").textContent = b.name;
   const u = $("#nvUnter"); u.textContent = b.unter || ""; u.hidden = !b.unter;
+  if(b.id === "inhalte"){ const z = zahlenCache(); ZAEHLER.fragen = (DATEN.fragen && DATEN.fragen.length) || z.fragen || 0; ZAEHLER.artikel = (DATEN.artikel && DATEN.artikel.length) || z.artikel || 0; }
   $("#nvReiter").innerHTML = b.tabs.length > 1 ? b.tabs.map(([t, n]) => `<button type="button" role="tab" aria-selected="${t === TAB}" data-t="${t}" class="${t === TAB ? "an" : ""}">${esc(n)}${ZAEHLER[t] ? `<span class="n">${zahl(ZAEHLER[t])}</span>` : ""}</button>`).join("") : "";
+  { const r = $("#nvReiter"), an = r.querySelector(".an"); if(an && r.scrollWidth > r.clientWidth + 1) r.scrollLeft += an.getBoundingClientRect().left - r.getBoundingClientRect().left - 16; }   // am Handy: gewählter Reiter sichtbar
   document.title = (b.id === "start" ? "" : (b.tabs.length > 1 ? TAB_NAME[TAB] + " · " : "") + b.name + " · ") + "easyplay Verwaltung";
 }
 // Knöpfe oben rechts neben dem Titel (gehören zur offenen Seite)
@@ -1001,22 +1088,50 @@ function themenNamen(){
   return THEMEN_GELADEN;
 }
 // Prüfen: alles, was auf einen Entscheid wartet
-const PRF = { daten:null, zeit:0, laedt:null, wahl:null };
+const PRF = { daten:null, zeit:0, laedt:null, wahl:null, weg:new Map() };
+// Schlüssel eines Eintrags je Liste. Was eben erledigt wurde, bleibt weg, wenn Daten geladen wurden, deren Laden vor dem Entscheid begann.
+const PR_KEY = {antraege: u => "a" + u.id, kommentare: k => "k" + k.id, vorschlaege: v => "v" + v.id, fehler: m => "f" + m.id, namen: x => "n" + x.quelle + "-" + x.id, rang: u => "r" + u.id};
+const prWeg = key => PRF.weg.set(key, Date.now());
+function prOhneErledigte(d, start){   // start: wann das Laden dieser Daten begann (ohne: alles Erledigte entfernen)
+  const jetzt = Date.now(); for(const [k, t] of PRF.weg) if(jetzt - t > 300000) PRF.weg.delete(k);
+  const alt = new Set([...PRF.weg].filter(([, t]) => start == null || t >= start).map(([k]) => k));
+  if(alt.size) for(const [feld, key] of Object.entries(PR_KEY)) if(Array.isArray(d[feld])) d[feld] = d[feld].filter(x => !alt.has(key(x)));
+  return d;
+}
+const prAnzahl = d => d.antraege.length + d.kommentare.length + d.vorschlaege.length + d.fehler.length + d.namen.length + d.rang.length;
+// Rangliste: Konten mit unmöglichen Punkten, die noch sichtbar sind. Die ganze Rangliste ist gross, darum eigener Speicher (10 Minuten).
+const RANG = { liste:null, zeit:0, laedt:null };
+const rangAuffaellig = l => (l || []).filter(u => +u.max_wert > MAX_TEST && !u.aus && !u.gesperrt);
+// Nach dem Laden oder Ändern der Rangliste: «Prüfen» und den Zähler gleich nachführen
+function rangNeu(l, start){
+  RANG.liste = prOhneErledigte({rang: rangAuffaellig(l)}, start).rang; RANG.zeit = Date.now();
+  const d = PRF.daten; if(!d) return;
+  d.rang = RANG.liste.slice(); d.fehlt.rang = false;
+  ZAEHLER.pruefen = prAnzahl(d); zaehlerZeigen();
+}
+function rangAuffLaden(neu){
+  if(!neu && RANG.liste && Date.now() - RANG.zeit < 600000) return Promise.resolve(RANG.liste);
+  if(RANG.laedt) return RANG.laedt;
+  const start = Date.now();
+  RANG.laedt = rpc("admin_rangliste").then(l => { RANG.liste = prOhneErledigte({rang: rangAuffaellig(l)}, start).rang; RANG.zeit = Date.now(); return RANG.liste; }).finally(() => { RANG.laedt = null; });
+  return RANG.laedt;
+}
 async function pruefDaten(neu){
   if(!sbAn() || !sbSitzung()) return null;
   if(!neu && PRF.daten && Date.now() - PRF.zeit < 120000) return PRF.daten;
   if(PRF.laedt) return PRF.laedt;
   PRF.laedt = (async () => {
-    const [st, , km, vs, fm, nm] = await Promise.all([statistikLaden(14).catch(() => null), themenNamen(),
+    const start = Date.now();
+    const [st, , km, vs, fm, nm, rg] = await Promise.all([statistikLaden(14).catch(() => null), themenNamen(),
       rpc("admin_kommentare", {p_nur_gemeldet:true, p_anzahl:200}).catch(() => null), rpc("admin_vorschlaege", {p_status:"neu"}).catch(() => null),
-      rpc("admin_fehlermeldungen", {p_status:"offen"}).catch(() => null), rpc("admin_namen").catch(() => null)]);
+      rpc("admin_fehlermeldungen", {p_status:"offen"}).catch(() => null), rpc("admin_namen").catch(() => null), rangAuffLaden(!RANG.liste).catch(() => null)]);
     let antraege = [];
     if(st && +((st.benutzer || {}).lehrer_antraege) > 0){ try{ antraege = (await kontenLaden(neu)).filter(u => u.antrag); }catch(e){} }
-    const d = {antraege, kommentare: km || [], vorschlaege: vs || [], fehler: fm || [], namen: (nm || []).filter(x => x.grund && !x.gesperrt),
-      fehlt: {kommentare: !km, vorschlaege: !vs, fehler: !fm, namen: !nm}};
+    const d = prOhneErledigte({antraege, kommentare: km || [], vorschlaege: vs || [], fehler: fm || [], namen: (nm || []).filter(x => x.grund && !x.gesperrt), rang: rg ? rg.slice() : [],
+      fehlt: {kommentare: !km, vorschlaege: !vs, fehler: !fm, namen: !nm, rang: !rg}}, start);
     PRF.daten = d; PRF.zeit = Date.now();
     ZAEHLER.vorschlaege = d.vorschlaege.length; ZAEHLER.kommentare = d.kommentare.length; ZAEHLER.fehlermeldungen = d.fehler.length; ZAEHLER.namen = d.namen.length;
-    ZAEHLER.pruefen = d.antraege.length + d.kommentare.length + d.vorschlaege.length + d.fehler.length + d.namen.length;
+    ZAEHLER.pruefen = prAnzahl(d);
     zaehlerZeigen();
     return d;
   })().finally(() => { PRF.laedt = null; });
@@ -1118,7 +1233,7 @@ function stZuErledigen(pd, zu){
     const a = pd.antraege;
     if(a.length === 1){ const u = a[0];
       z.push({bild:GI("doktorhut"), titel:`Lehrer-Antrag von ${kontoName(u)}`, text:[u.meta && u.meta.schule, "seit " + vorZeit(u.erstellt).replace(/^vor /, "")].filter(Boolean).join(" · ").replace("seit gerade eben", "gerade eben"),
-        k:[["Ansehen", zuPruefen("antrag", "a" + u.id)], ["Freigeben", async b => { b.disabled = true; try{ await rpc("admin_lehrer_setzen", {p_id:u.id, p_an:true}); melde(kontoName(u) + " ist jetzt als Lehrperson freigegeben."); await kontenLaden(true); await pruefDaten(true); if(TAB === "uebersicht") zeige("uebersicht"); }catch(e){ melde(e.message, "fe"); b.disabled = false; } }, true]]}); }
+        k:[["Ansehen", zuPruefen("antrag", PR_KEY.antraege(u))], ["Freigeben", async b => { b.disabled = true; try{ await rpc("admin_lehrer_setzen", {p_id:u.id, p_an:true}); prWeg(PR_KEY.antraege(u)); melde(kontoName(u) + " ist jetzt als Lehrperson freigegeben."); await kontenLaden(true); await pruefDaten(true); if(TAB === "uebersicht") zeige("uebersicht"); }catch(e){ melde(e.message, "fe"); b.disabled = false; } }, true]]}); }
     else if(a.length) z.push({bild:GI("doktorhut"), titel:mz(a.length, "Lehrer-Antrag", "Lehrer-Anträge"), text:a.slice(0, 3).map(kontoName).join(", ") + (a.length > 3 ? " …" : ""), k:[["Prüfen", zuPruefen("antrag")]]});
     const km = pd.kommentare; if(km.length){ const weg = km.filter(k => +k.gemeldet >= 3).length;
       z.push({bild:GI("sprechblase"), titel: km.length === 1 ? "1 gemeldeter Kommentar" : `${zahl(km.length)} gemeldete Kommentare`, text: weg ? (km.length === 1 ? "schon automatisch ausgeblendet" : `davon ${zahl(weg)} schon automatisch ausgeblendet`) : "warten auf deinen Entscheid", k:[["Prüfen", zuPruefen("kommentar")]]}); }
@@ -1127,6 +1242,7 @@ function stZuErledigen(pd, zu){
     const fm = pd.fehler; if(fm.length) z.push({bild:GI("zeigefinger"), titel:mz(fm.length, "Fehlermeldung", "Fehlermeldungen"), text: fm.slice(0, 3).map(m => kurz(m.art === "frage" ? "Frage " + m.ref : m.titel, 40)).join(", ") + (fm.length > 3 ? " …" : ""), k:[["Ansehen", zuPruefen("fehler")]]});
     const nm = pd.namen; if(nm.length){ const q = {}; nm.forEach(x => q[x.quelle] = (q[x.quelle] || 0) + 1);
       z.push({bild:GI("lupe"), titel:mz(nm.length, "Name", "Namen") + " mit Sperrwort oder Kontaktangabe", text:Object.entries(q).map(([k, n]) => ({konto:mz(n, "Konto", "Konten"), kommentar:mz(n, "Kommentar", "Kommentare"), duell:mz(n, "Duell", "Duelle"), liga:mz(n, "Klasse", "Klassen")}[k] || k)).join(", "), k:[["Prüfen", zuPruefen("name")]]}); }
+    const rg = pd.rang; if(rg.length) z.push({bild:GI("pokal"), titel:mz(rg.length, "Konto", "Konten") + " mit unmöglichen Punkten in der Rangliste", text:rg.slice(0, 3).map(rangName).join(", ") + (rg.length > 3 ? " …" : ""), k:[["Prüfen", zuPruefen("rang")]]});
   }
   if(zu) zu.probleme.forEach(p => z.push({bild:p.bild || B + "img/grafik/forscher/puls.webp", titel:p.text, text:p.unter || "", k:[[p.knopf || "Ansehen", p.los ? (b => p.los(b).catch(() => {})) : () => zeige(p.ziel), !!p.los]]}));
   const n = $("#stZuN"); n.hidden = !z.length; n.textContent = mz(z.length, "Punkt", "Punkte");
@@ -1197,19 +1313,21 @@ async function stHeute(){
 }
 
 /* ======================= Prüfen: alles Offene in einer Liste ======================= */
-// Lehrer-Anträge, gemeldete Kommentare, Fragen-Vorschläge, Fehlermeldungen und verdächtige Namen.
+// Lehrer-Anträge, gemeldete Kommentare, Fragen-Vorschläge, Fehlermeldungen, verdächtige Namen und unmögliche Punkte in der Rangliste.
 // Links die Liste, rechts der Eintrag mit allen Knöpfen. Nach einem Entscheid kommt gleich der nächste.
-const PR_ART = {antrag:"Lehrer-Anträge", kommentar:"Kommentare", vorschlag:"Fragen-Vorschläge", fehler:"Fehlermeldungen", name:"Namen"};
+const PR_ART = {antrag:"Lehrer-Anträge", kommentar:"Kommentare", vorschlag:"Fragen-Vorschläge", fehler:"Fehlermeldungen", name:"Namen", rang:"Auffällige Punkte"};
+const rangName = u => u.verdacht ? "Kind" : (u.name || "Kind");
 PRF.art = PRF.art || "";
 const qeelOrt = id => { let m = /^q(\d+)$/.exec(id || ""); if(m) return "bei Frage Nr. " + m[1];
   m = /^a([a-z]+)-(t[a-z0-9]+)$/.exec(id || ""); if(m){ const a = (DATEN.artikel || []).find(x => x.k === m[2]); return a ? "bei «" + a.t + "»" : "bei einem Artikel"; } return id ? "bei " + id : ""; };
 function prEintraege(d){
   const e = [];
-  d.antraege.forEach(u => e.push({art:"antrag", key:"a" + u.id, titel:`${kontoName(u)} möchte Lehrperson werden`, text:[u.meta && u.meta.schule, u.email].filter(Boolean).join(" · "), zeit:u.erstellt, bild:GI("doktorhut"), u}));
-  d.kommentare.forEach(k => e.push({art:"kommentar", key:"k" + k.id, titel:"«" + kurz(k.text, 90) + "»", text:[k.name, qeelOrt(k.qeel), +k.gemeldet >= 3 ? "schon ausgeblendet" : mz(k.gemeldet, "Meldung", "Meldungen")].filter(Boolean).join(" · "), zeit:k.erstellt, bild:GI("sprechblase"), k}));
-  d.vorschlaege.forEach(v => e.push({art:"vorschlag", key:"v" + v.id, titel:v.frage, text:[v.name, themaName(v.thema), STUFE_NAME[+v.stufe]].filter(Boolean).join(" · "), zeit:v.erstellt, bild:GI("gluehbirne"), v}));
-  d.fehler.forEach(m => e.push({art:"fehler", key:"f" + m.id, titel:(m.art === "frage" && !/^Frage\b/.test(m.titel || "") ? "Frage " + m.ref + ": " : "") + (m.titel || m.grund || "Fehler"), text:[m.grund, kurz(m.text, 70)].filter(Boolean).join(" · "), zeit:m.erstellt, bild:GI("zeigefinger"), m}));
-  d.namen.forEach(x => e.push({art:"name", key:"n" + x.quelle + "-" + x.id, titel:"«" + (x.roh || x.name || "?") + "»", text:[x.grund, QUELLE[x.quelle] || x.quelle].filter(Boolean).join(" · "), zeit:x.zeit, bild:GI("lupe"), x}));
+  d.antraege.forEach(u => e.push({art:"antrag", key:PR_KEY.antraege(u), titel:`${kontoName(u)} möchte Lehrperson werden`, text:[u.meta && u.meta.schule, u.email].filter(Boolean).join(" · "), zeit:u.erstellt, bild:GI("doktorhut"), u}));
+  d.kommentare.forEach(k => e.push({art:"kommentar", key:PR_KEY.kommentare(k), titel:"«" + kurz(k.text, 90) + "»", text:[k.name, qeelOrt(k.qeel), +k.gemeldet >= 3 ? "schon ausgeblendet" : mz(k.gemeldet, "Meldung", "Meldungen")].filter(Boolean).join(" · "), zeit:k.erstellt, bild:GI("sprechblase"), k}));
+  d.vorschlaege.forEach(v => e.push({art:"vorschlag", key:PR_KEY.vorschlaege(v), titel:v.frage, text:[v.name, themaName(v.thema), STUFE_NAME[+v.stufe]].filter(Boolean).join(" · "), zeit:v.erstellt, bild:GI("gluehbirne"), v}));
+  d.fehler.forEach(m => e.push({art:"fehler", key:PR_KEY.fehler(m), titel:(m.art === "frage" && !/^Frage\b/.test(m.titel || "") ? "Frage " + m.ref + ": " : "") + (m.titel || m.grund || "Fehler"), text:[m.grund, kurz(m.text, 70)].filter(Boolean).join(" · "), zeit:m.erstellt, bild:GI("zeigefinger"), m}));
+  d.namen.forEach(x => e.push({art:"name", key:PR_KEY.namen(x), titel:"«" + (x.roh || x.name || "?") + "»", text:[x.grund, QUELLE[x.quelle] || x.quelle].filter(Boolean).join(" · "), zeit:x.zeit, bild:GI("lupe"), x}));
+  (d.rang || []).forEach(u => e.push({art:"rang", key:PR_KEY.rang(u), titel:`${rangName(u)}: ${zahl(Math.round(u.max_wert))} Punkte in einem Thema`, text:[`höchstens ${zahl(MAX_TEST)} möglich`, u.email].filter(Boolean).join(" · "), zeit:u.zuletzt, bild:GI("pokal"), u}));
   return e;
 }
 const prZeit = d => { if(!d) return ""; const x = new Date(d), h = new Date(); if(x.toDateString() === h.toDateString()) return x.toLocaleTimeString("de-CH", {hour:"2-digit", minute:"2-digit"});
@@ -1218,7 +1336,7 @@ const prZeit = d => { if(!d) return ""; const x = new Date(d), h = new Date(); i
 TABS.pruefen = async () => {
   if(onlineFehlt("")) return;
   kopfAktionen(`<button class="k" type="button" id="prNeu">${ICON.neu}Aktualisieren</button>`);
-  $("#prNeu").onclick = () => { PRF.zeit = 0; zeige("pruefen"); };
+  $("#prNeu").onclick = () => { PRF.zeit = 0; RANG.zeit = 0; zeige("pruefen"); };
   const d = await pruefDaten(!PRF.daten || Date.now() - PRF.zeit > 20000);
   if(TAB !== "pruefen") return;
   const l = prEintraege(d);
@@ -1228,7 +1346,7 @@ TABS.pruefen = async () => {
   const breit = matchMedia("(min-width:1200px)").matches, direkt = !!PRF.direkt; PRF.direkt = false;
   if(!breit && !direkt) PRF.wahl = null;
   if(!PRF.wahl && breit && l.length) PRF.wahl = l[0].key;
-  const fehlt = Object.entries(d.fehlt).filter(([, f]) => f).map(([k]) => ({kommentare:"Kommentare", vorschlaege:"Vorschläge", fehler:"Fehlermeldungen", namen:"Namen"}[k]));
+  const fehlt = Object.entries(d.fehlt).filter(([, f]) => f).map(([k]) => ({kommentare:"Kommentare", vorschlaege:"Vorschläge", fehler:"Fehlermeldungen", namen:"Namen", rang:"Rangliste"}[k]));
   $("#inhalt").innerHTML = (fehlt.length ? `<div class="hinweis">Nicht geladen: ${esc(fehlt.join(", "))}. Die Liste ist darum vielleicht nicht vollständig.</div>` : "")
     + (l.length ? `<div class="pr-raster nv-liste-detail${PRF.wahl && !breit ? " lesend" : ""}" id="pr"><section class="nv-karte nv-liste" aria-label="Offene Einträge" id="prfListe"></section><section class="nv-karte nv-detail pr-detail" id="prfDetail" aria-live="polite"></section></div>`
       : `<section class="nv-karte"><div class="nv-leer"><img src="${GI("haken")}" alt="" width="96" height="96"><b>Alles erledigt</b><span>Kein Antrag, keine Meldung, kein Vorschlag wartet auf dich.</span><span class="klein">Erledigte Einträge findest du in den Reitern oben.</span></div></section>`);
@@ -1237,29 +1355,33 @@ TABS.pruefen = async () => {
   prListe(); prDetail();
   if(l.some(x => x.art === "kommentar" && /^a/.test(x.k.qeel)) && !DATEN.artikel) ladeArtikelSeiten().then(() => { if(TAB === "pruefen" && PRF.liste){ PRF.liste = prEintraege(PRF.daten); prListe(); prDetail(); } }).catch(() => {});
 };
+// Am Handy und iPad stehen bei Anträgen, Kommentaren und unmöglichen Punkten die zwei häufigsten Entscheide gleich in der Liste
+const PR_SCHNELL = {antrag: [["nein", "Ablehnen", ""], ["ja", "Freigeben", "p"]], kommentar: [["loeschen", "Löschen", "gefahr"], ["freigeben", "Ist in Ordnung", "p"]], rang: [["null", "Punkte löschen", "gefahr"], ["aus", "Aus der Rangliste", "p"]]};
 function prListe(){
   const box = $("#prfListe"); if(!box) return;
   const arten = Object.keys(PR_ART).filter(a => PRF.liste.some(x => x.art === a));
   box.innerHTML = arten.map(a => { const g = PRF.liste.filter(x => x.art === a);
-    return `<div class="pr-gruppe">${esc(PR_ART[a])}<span class="n">${zahl(g.length)}</span></div>` + g.map(x => `<button class="pr-eintrag${x.key === PRF.wahl ? " an" : ""}" type="button" data-k="${esc(x.key)}"${x.key === PRF.wahl ? ' aria-current="true"' : ""}>${symbol(x.bild, true)}<span class="t"><b>${esc(x.titel)}</b><span>${esc(x.text)}</span></span><span class="zeit">${esc(prZeit(x.zeit))}</span></button>`).join(""); }).join("");
+    return `<div class="pr-gruppe">${esc(PR_ART[a])}<span class="n">${zahl(g.length)}</span></div>` + g.map(x => { const an = x.key === PRF.wahl, s = PR_SCHNELL[x.art];
+      return `<div class="pr-fall${an ? " an" : ""}"><button class="pr-eintrag${an ? " an" : ""}" type="button" data-k="${esc(x.key)}"${an ? ' aria-current="true"' : ""}>${symbol(x.bild, true)}<span class="t"><b>${esc(x.titel)}</b><span>${esc(x.text)}</span></span><span class="zeit">${esc(prZeit(x.zeit))}</span></button>`
+        + (s ? `<div class="pr-schnell">${s.map(([w, t, c]) => `<button class="k klein${c ? " " + c : ""}" type="button" data-s="${w}" data-sk="${esc(x.key)}">${esc(t)}</button>`).join("")}</div>` : "") + `</div>`; }).join(""); }).join("");
   $$("#prfListe [data-k]").forEach(b => b.onclick = () => { PRF.wahl = b.dataset.k; $("#pr").classList.add("lesend"); prListe(); prDetail(); if(!matchMedia("(min-width:1200px)").matches) window.scrollTo(0, 0); });
+  $$("#prfListe [data-s]").forEach(b => b.onclick = () => { const x = PRF.liste.find(y => y.key === b.dataset.sk); if(x) prAktion(x, b.dataset.s, b); });
 }
 // Nach einem Entscheid: Eintrag weg, nächster gewählt, Zähler neu
 function prErledigt(key, text){
-  const i = PRF.liste.findIndex(x => x.key === key), x = PRF.liste[i];
-  if(x){ const d = PRF.daten, weg = (l, f) => { const j = l.findIndex(f); if(j >= 0) l.splice(j, 1); };
-    if(x.art === "antrag") weg(d.antraege, u => u.id === x.u.id); if(x.art === "kommentar") weg(d.kommentare, k => k.id === x.k.id);
-    if(x.art === "vorschlag") weg(d.vorschlaege, v => v.id === x.v.id); if(x.art === "fehler") weg(d.fehler, m => m.id === x.m.id);
-    if(x.art === "name") weg(d.namen, n => n.quelle === x.x.quelle && n.id === x.x.id);
-    PRF.liste.splice(i, 1); }
-  ZAEHLER.vorschlaege = PRF.daten.vorschlaege.length; ZAEHLER.kommentare = PRF.daten.kommentare.length; ZAEHLER.fehlermeldungen = PRF.daten.fehler.length; ZAEHLER.namen = PRF.daten.namen.length;
+  prWeg(key);
+  const i = PRF.liste.findIndex(x => x.key === key), d = prOhneErledigte(PRF.daten);
+  if(i >= 0) PRF.liste.splice(i, 1);
+  if(RANG.liste && key[0] === "r") RANG.liste = RANG.liste.filter(u => PR_KEY.rang(u) !== key);
+  ZAEHLER.vorschlaege = d.vorschlaege.length; ZAEHLER.kommentare = d.kommentare.length; ZAEHLER.fehlermeldungen = d.fehler.length; ZAEHLER.namen = d.namen.length;
   ZAEHLER.pruefen = PRF.liste.length; zaehlerZeigen();
   if(text) melde(text);
-  const n = PRF.liste[Math.min(Math.max(i, 0), PRF.liste.length - 1)];
-  PRF.wahl = n ? n.key : null;
+  const n = PRF.liste[Math.min(Math.max(i, 0), PRF.liste.length - 1)], liest = matchMedia("(min-width:1200px)").matches || !!($("#pr") && $("#pr").classList.contains("lesend"));
+  PRF.wahl = n && liest ? n.key : null;
   if(!PRF.liste.length){ zeige("pruefen"); return; }
   prListe(); prDetail();
-  pruefDaten(true).catch(() => {});   // im Hintergrund nachladen, falls inzwischen Neues gekommen ist
+  // Im Hintergrund nachladen: Neues kommt in die Liste, der offene Eintrag bleibt stehen, Zähler und Liste stimmen überein
+  pruefDaten(true).then(d => { if(!d || TAB !== "pruefen" || !$("#prfListe")) return; PRF.liste = prEintraege(d); if(PRF.liste.length) prListe(); }).catch(() => {});
 }
 function prDetail(){
   const box = $("#prfDetail"); if(!box) return;
@@ -1302,6 +1424,14 @@ function prDetail(){
       ${dl([["Quelle", esc(QUELLE[n.quelle] || n.quelle)], ["Andere sehen", esc(n.name || "-")], ["Grund", '<span class="fe">' + esc(n.grund) + "</span>"], ["Konto", esc(n.email || "-")], n.anzahl ? ["Kommentare", esc(zahl(n.anzahl))] : null])}
       <div class="knopfreihe"><span class="rechts"></span>${n.quelle === "konto" ? '<button class="k" type="button" data-a="konto">Konto öffnen</button>' : ""}${(n.quelle === "konto" || (n.quelle === "kommentar" && n.id)) ? '<button class="k p" type="button" data-a="aendern">Namen ändern</button>' : n.quelle === "duell" ? '<button class="k gefahr voll" type="button" data-a="beenden">Duell beenden</button>' : n.quelle === "liga" ? '<button class="k p" type="button" data-a="liga">In der Rangliste ausblenden</button>' : ""}</div>
       ${folge(n.quelle === "duell" ? "Beenden bricht das Duell ab und ersetzt beide Namen durch «Gast»." : n.quelle === "liga" ? "Die Klasse verschwindet aus der öffentlichen Rangliste. Die Lehrperson und ihre Daten bleiben." : "Öffentlich erscheint der Vorname und die Initiale des Nachnamens. Alte Kommentare bekommen den neuen Namen auch.")}</div>`; }
+  if(x.art === "rang"){ const u = x.u, konto = (KONTEN.liste || []).find(k => k.id === u.id);
+    html = kopf("Auffällige Punkte", "zuletzt aktiv " + vorZeit(u.zuletzt)) + `<div class="pr-innen">
+      <div class="ko-wer">${avatarHtml(konto || {id:u.id, email:u.email, meta:{name:rangName(u)}}, true)}<div class="t"><b style="font-size:18px">${esc(rangName(u))}</b><span class="mail">${esc(u.email)}</span></div></div>
+      ${dl([["Höchster Wert", `<span class="fe">${esc(zahl(Math.round(u.max_wert)))} Punkte in einem Thema</span>`], ["Möglich", "höchstens " + esc(zahl(MAX_TEST)) + " pro Test"], ["Punkte total", esc(zahl(Math.round(u.punkte)))], ["Themen", esc(zahl(u.themen))], ["Tests", esc(zahl(u.tests))], ["Hardcore", +u.hc ? esc(zahl(u.hc)) : "-"],
+        u.verdacht ? ["Eingegebener Name", '<span class="fe">' + esc(u.roh) + "</span>"] : null, ["Zuletzt aktiv", esc(datum(u.zuletzt))]])}
+      <div class="knopfreihe"><button class="k gefahr" type="button" data-a="null">Punkte löschen</button><span class="rechts"></span><button class="k" type="button" data-a="konto">Konto öffnen</button><button class="k p" type="button" data-a="aus">Aus der Rangliste nehmen</button></div>
+      ${folge("Die Punkte rechnet die Website auf dem Gerät des Kindes, der Server kann sie nicht nachprüfen. «Aus der Rangliste nehmen»: die Person merkt nichts, du kannst es unter «Menschen › Rangliste» rückgängig machen. «Punkte löschen» setzt Bestwerte, Season und Hardcore auf null, auch auf dem Gerät beim nächsten Öffnen.")}</div>`;
+    if(!KONTEN.liste) kontenLaden().then(() => { if(PRF.wahl === x.key) prDetail(); }).catch(() => {}); }
   box.innerHTML = html;
   const z = $("#prZurueck"); if(z) z.onclick = () => { PRF.wahl = null; $("#pr").classList.remove("lesend"); prListe(); };
   const vor = $("#prVor"), nach = $("#prNach");
@@ -1329,7 +1459,7 @@ async function prAktion(x, a, b){
       d.querySelector("#dOk").onclick = () => { d.close(); los(() => rpc("admin_vorschlag_status", {p_id:x.v.id, p_status:"abgelehnt", p_notiz:d.querySelector("#dGrund").value.trim()}), "Vorschlag abgelehnt."); }; });
   }
   if(x.art === "fehler"){ const m = x.m;
-    if(a === "oeffnen"){ if(m.art === "frage"){ FF.nur = ""; FF.bereich = ""; FF.stufe = ""; FF.thema = ""; FF.suche = ""; FF.wahl = +m.ref; return zeige("fragen"); }
+    if(a === "oeffnen"){ if(m.art === "frage"){ return frageOeffnen(m.ref); }
       FA.wahl = String(m.ref || ""); FA.suche = ""; FA.seite = 0; return zeige("artikel"); }
     if(a === "loeschen") return bestaetigen({titel:"Meldung löschen?", text:"Die Meldung verschwindet ganz, auch aus der Liste der erledigten.", knopf:"Löschen", gefahr:true}, () => los(() => rpc("admin_fehlermeldung_status", {p_id:+m.id, p_status:"loeschen"}), "Meldung gelöscht."));
     return los(() => rpc("admin_fehlermeldung_status", {p_id:+m.id, p_status:a}), a === "erledigt" ? "Als erledigt abgelegt." : "Als «kein Fehler» abgelegt.");
@@ -1340,11 +1470,34 @@ async function prAktion(x, a, b){
     if(a === "beenden") return bestaetigen({titel:"Duell beenden?", text:"Beide Spieler sehen dann, dass der Gegner weg ist.", knopf:"Duell beenden", gefahr:true}, () => los(() => rpc("admin_duell_beenden", {p_id:+n.id}), "Duell beendet."));
     if(a === "liga") return los(() => rpc("admin_liga_sperren", {p_liga:n.id, p_gesperrt:true}), "In der Rangliste ausgeblendet.");
   }
+  if(x.art === "rang"){ const u = x.u;
+    if(a === "konto") return kontoOeffnen(u.id);
+    if(a === "aus") return los(() => rpc("admin_rangliste_aus", {p_id:u.id, p_aus:true}), rangName(u) + " ist nicht mehr in der Rangliste.");
+    if(a === "null") return bestaetigen({titel:"Alle Punkte löschen?", text:`Bestwerte, Season und Hardcore von ${esc(rangName(u))} (${esc(u.email)}) werden auf null gesetzt. Das lässt sich nicht rückgängig machen.`, knopf:"Punkte löschen", gefahr:true},
+      () => los(() => rpc("admin_punkte_loeschen", {p_id:u.id}), "Punkte gelöscht."));
+  }
 }
 // Kleines Bestätigungsfenster statt confirm()
 function bestaetigen(o, ja){
   dialog(`<h2>${esc(o.titel)}</h2><p>${o.text}</p><div class="knopfreihe" style="margin-top:16px"><span class="rechts"></span><button class="k" type="button" data-zu>Abbrechen</button><button class="k ${o.gefahr ? "gefahr voll" : "p"}" type="button" id="dJa">${esc(o.knopf || "OK")}</button></div>`, d => {
-    const k = d.querySelector("#dJa"); k.focus(); k.onclick = () => { d.close(); ja(); }; });
+    const k = d.querySelector("#dJa"); (o.gefahr ? d.querySelector("[data-zu]") : k).focus(); k.onclick = () => { d.close(); ja(); }; });   // bei Gefahr steht der Fokus auf «Abbrechen», Enter löscht nichts
+}
+// Wie confirm() und prompt(), aber im Stil der Verwaltung: «await frage({titel, text, knopf, gefahr})» gibt true oder false.
+// Mit «feld:{label, wert, typ, zeilen}» kommt der eingegebene Text zurück, bei Abbrechen null. «text» ist HTML (Werte vorher mit esc()).
+function frage(o){
+  return new Promise(fertig => {
+    let ergebnis = o.feld ? null : false;
+    const f = o.feld, feld = !f ? "" : `<label class="klein" for="dFeld" style="font-weight:600;display:block">${esc(f.label)}</label>` + (f.zeilen
+      ? `<textarea id="dFeld" rows="${f.zeilen}" maxlength="${f.max || 300}" style="margin-top:6px;width:100%">${esc(f.wert || "")}</textarea>`
+      : `<input id="dFeld" type="${f.typ || "text"}" value="${esc(f.wert || "")}" autocomplete="${f.typ === "password" ? "current-password" : "off"}" style="margin-top:6px;width:100%">`);
+    dialog(`<h2>${esc(o.titel)}</h2>${o.text ? `<p>${o.text}</p>` : ""}${feld}<div class="knopfreihe" style="margin-top:16px"><span class="rechts"></span><button class="k" type="button" data-zu>Abbrechen</button><button class="k ${o.gefahr ? "gefahr voll" : "p"}" type="button" id="dJa">${esc(o.knopf || "OK")}</button></div>`, d => {
+      const ja = d.querySelector("#dJa"), eingabe = d.querySelector("#dFeld");
+      (eingabe || (o.gefahr ? d.querySelector("[data-zu]") : ja)).focus();
+      ja.onclick = () => { ergebnis = eingabe ? eingabe.value : true; d.close(); };
+      if(eingabe && eingabe.tagName === "INPUT") eingabe.onkeydown = e => { if(e.key === "Enter"){ e.preventDefault(); ja.click(); } };
+      d.addEventListener("close", () => fertig(ergebnis), {once:true});
+    });
+  });
 }
 
 /* ======================= Suche überall (Taste «/» oder Ctrl+K) ======================= */
@@ -1379,7 +1532,7 @@ function suchenEintraege(){
   out.push(...(n ? seiten : NAV.map(b => ({gr:"Bereiche", titel:b.name, text:b.tabs.length > 1 ? b.tabs.map(x => x[1]).join(", ") : "", bild:B + b.bild, los: () => bereichOeffnen(b.id)}))).slice(0, n ? 8 : 7));
   if(n){
     // Frage nach Nummer
-    if(/^\d{1,6}$/.test(q)) out.push({gr:"Fragen", titel:`Frage Nr. ${zahl(+q)} öffnen`, text:"unter Inhalte › Fragen", bild:GI("frage"), los: () => { FF.nur = ""; FF.bereich = ""; FF.stufe = ""; FF.thema = ""; FF.suche = ""; FF.wahl = +q; zeige("fragen"); }});
+    if(/^\d{1,6}$/.test(q)) out.push({gr:"Fragen", titel:`Frage Nr. ${+q} öffnen`, text:"unter Inhalte › Fragen", bild:GI("frage"), los: () => frageOeffnen(q)});
     // Konten
     if(q.length >= 2 && KONTEN.liste){ const k = KONTEN.liste.filter(u => BV_NORM([kontoName(u), u.email].join(" ")).includes(n)).slice(0, 6);
       k.forEach(u => out.push({gr:"Konten", titel:kontoName(u), text:[u.email, ROLLE_TEXT[u.rolle] || u.rolle].join(" · "), av:u, los: () => kontoOeffnen(u.id)})); }
@@ -1535,14 +1688,17 @@ function ueDetailsKnopf(){
 }
 async function ueSchnell(){
   let w; try{ w = await weltenZahlen(); }catch(e){ w = null; }
+  // Bibliothekstexte zählt der Index der Texte (rund 0,2 MB), darum ohne Knopf: höchstens alle 12 Stunden neu
+  const z0 = zahlenCache();
+  if(!z0.texteStand || Date.now() - z0.texteStand > 432e5 || z0.texteBasis !== "artikel"){ try{ await texteZaehlen(); }catch(e){} }
   const box = $("#ueSchnell"); if(!box) return;
   const z = zahlenCache(), W = w || {karte:{}, album:{}, feste:{}, sw:{}};
   box.innerHTML = kacheln([
     ["Fragen", z.fragen ? zahl(z.fragen) : "-", z.fragen ? zahl(z.themen) + " Themen" : "noch nicht gezählt", "fragen"],
-    ["Bibliotheksseiten", z.seiten ? zahl(z.seiten) : "-", z.buecher ? zahl(z.buecher) + " Bücher" : "", "bilder:art:alle"],
-    ["Seiten mit Beschreibung", z.texteMit != null ? zahl(z.texteMit) : "-", z.texteMit != null ? proz(z.texteMit, z.texteMit + z.texteOhne) : "noch nicht gezählt", ""],
-    ["Seiten ohne Beschreibung", z.texteOhne != null ? `<em class="${z.texteOhne ? "wa" : "ok"}" style="font-style:normal">${zahl(z.texteOhne)}</em>` : "-", z.texteTotal != null ? zahl(z.texteTotal) + " Texte total" : "", ""],
-    ["Bibliothek mit Bild", z.mitBild != null ? zahl(z.mitBild) : "-", z.seiten ? proz(z.mitBild, z.seiten) : "", "bilder"],
+    ["Bibliotheksseiten", z.artikel ? zahl(z.artikel) : z.seiten ? zahl(z.seiten) : "-", z.buecher ? zahl(z.buecher) + " Bücher" : "", "artikel"],
+    ["Seiten mit Beschreibung", z.texteMit != null ? zahl(z.texteMit) : "-", z.texteMit != null ? proz(z.texteMit, z.texteMit + z.texteOhne) : "nicht gezählt", "artikel"],
+    ["Seiten ohne Beschreibung", z.texteOhne != null ? `<em class="${z.texteOhne ? "wa" : "ok"}" style="font-style:normal">${zahl(z.texteOhne)}</em>` : "-", z.texteTotal != null ? zahl(z.texteTotal) + " Texte total" : "", "artikel"],
+    ["Bibliothek mit Bild", z.mitBild != null ? zahl(z.mitBild) : "-", z.seiten ? proz(z.mitBild, z.seiten) + " von " + zahl(z.seiten) + " Seiten" : "noch nicht gezählt", "bilder"],
     ["Album-Karten", zahl(W.album.karten), W.album.aus ? `<span class="wa">${zahl(W.album.aus)} ausgeblendet</span>` : W.album.kap ? zahl(W.album.kap) + " Kapitel" : "", "welten:album"],
     ["Feste-Fragen", zahl(W.feste.fragen), W.feste.feste ? zahl(W.feste.feste) + " Feste" : "", "welten:feste"],
     ["Spielwelt: Bilder", zahl(W.sw.bilder), "Bild-Rätsel", "welten:spielwelt"],
@@ -1551,25 +1707,22 @@ async function ueSchnell(){
     ["Kantone (Karte)", zahl(W.karte.kantone), W.sw.kantone ? zahl(W.sw.kantone) + " in der Spielwelt" : "", "welten:liste"]
   ]);
   const st = (t, n) => t ? `${n}: Stand ${datum(t)}` : `${n}: noch nicht gezählt`;
-  $("#ueSchnellInfo").innerHTML = `${st(z.fragenStand, "Fragen")} · ${st(z.bilderStand, "Bilder")} · ${st(z.texteStand, "Bibliothekstexte")}. <a class="link" id="ueTexte">Bibliothekstexte jetzt zählen</a> <span class="mu">(lädt ${(CFG.texteDateien || ["texte-1.json","texte-2.json"]).length + (CFG.texteDateien2 || []).length} Dateien, rund 30 MB)</span>`;
-  $("#ueTexte").onclick = async () => { try{ await texteZaehlen(); ueSchnell(); melde("Bibliothekstexte gezählt."); }catch(e){ melde(e.message, "fe"); } };
+  $("#ueSchnellInfo").innerHTML = `${st(z.fragenStand, "Fragen")} · ${st(z.bilderStand, "Bilder")} · ${st(z.texteStand, "Bibliothekstexte")}. <a class="link" id="ueTexte">Neu zählen</a>`;
+  $("#ueTexte").onclick = async () => { try{ DATEN.artikel = null; DATEN.txIndex = null; await texteZaehlen(); ueSchnell(); melde("Bibliothekstexte gezählt."); }catch(e){ melde(e.message, "fe"); } };
   zielBinden();
 }
+// Welche Bibliotheksseite hat einen Text? Steht im Index der Texte (tx/index-….json) und in den Korrekturen der Verwaltung.
 async function texteZaehlen(){
-  const dateien = (CFG.texteDateien || ["texte-1.json","texte-2.json"]).concat(CFG.texteDateien2 || []);
   const info = () => $("#ueSchnellInfo");
-  if(info()) info().textContent = "Bibliothekstexte: Seitenliste wird geladen …";
-  await ladeBilder();
-  const mit = new Set(), alle = new Set(); let fertig = 0, bytes = 0;
-  await Promise.all(dateien.map(async f => {
-    const r = await fetch(B + f, {cache:"no-cache"}); if(!r.ok) throw new Error(f + ": " + r.status);
-    const t = await r.text(); bytes += t.length; const j = JSON.parse(t);
-    for(const [k, v] of Object.entries(j || {})){ alle.add(k); const txt = typeof v === "string" ? v : v && (v.text || (v.teile && v.teile.einleitung)); if(String(txt || "").trim()) mit.add(k); }
-    fertig++; if(info()) info().textContent = `Bibliothekstexte: ${fertig} von ${dateien.length} Dateien geladen …`;
-  }));
-  const seiten = DATEN.seiten || [], mitS = seiten.filter(s => mit.has(s.k)).length;
+  if(info()) info().textContent = "Bibliothekstexte werden gezählt …";
+  const seiten = await ladeArtikelSeiten();
+  const idx = DATEN.txIndex;
+  if(!idx || !idx.k) throw new Error("Der Index der Bibliothekstexte konnte nicht geladen werden.");
+  const mit = new Set(Object.keys(idx.k));
+  for(const [k, v] of Object.entries(DATEN.korr || {})) if(v && v.teile) mit.add(k);
+  const mitS = seiten.filter(s => mit.has(s.k)).length;
   const proBuch = {}; seiten.forEach(s => { const p = proBuch[s.b] = proBuch[s.b] || [0, 0]; p[0]++; if(mit.has(s.k)) p[1]++; });
-  zahlenMerken({texteMit: mitS, texteOhne: seiten.length - mitS, texteTotal: mit.size, texteAusserhalb: (sk => [...mit].filter(k => !sk.has(k)).length)(new Set(seiten.map(s => s.k))), texteProBuch: proBuch, texteStand: Date.now()});
+  zahlenMerken({texteMit: mitS, texteOhne: seiten.length - mitS, texteTotal: mit.size, texteAusserhalb: (sk => [...mit].filter(k => !sk.has(k)).length)(new Set(seiten.map(s => s.k))), texteProBuch: proBuch, texteStand: Date.now(), texteBasis: "artikel", buecher: new Set(seiten.map(s => s.b)).size});
 }
 const commitTabelle = commits => `<table><thead><tr><th>Zeit</th><th>Änderung</th><th>Von</th></tr></thead><tbody>${commits.map(c => `<tr><td class="nowrap">${datum(c.commit.author.date)}</td><td>${esc(c.commit.message.split("\n")[0])}</td><td class="mu">${esc(c.commit.author.name)}</td></tr>`).join("")}</tbody></table>`;
 function laufTabelle(runs){ const neu = new Map(); runs.forEach(r => { if(!neu.has(r.name)) neu.set(r.name, r); });
@@ -1713,25 +1866,48 @@ TABS.statistik = async () => {
 };
 
 /* ======================= Fragen ======================= */
-const FF = { suche:"", stufe:"", thema:"", nur:"", bereich:"", seite:0, wahl:null };
+const FF = { suche:"", stufe:"", thema:"", nur:"", bereich:"", seite:0, wahl:null, direkt:false };
+const FF_PRO = 100;
+// Aus der anonymen Antwort-Statistik: Fragen, die oft falsch beantwortet werden, und die Zahlen einer einzelnen Frage
+let FF_SCHWER = null;
+const FF_SPIEL = new Map();
+async function schwerLaden(){ if(FF_SCHWER) return FF_SCHWER; const l = await rpc("admin_antworten", {p_min:20}); FF_SCHWER = new Set((l || []).filter(x => +x.quote >= 50).map(x => +x.nr)); return FF_SCHWER; }
+const ffBreit = () => matchMedia("(min-width:1200px)").matches;
+// Von anderen Seiten (Prüfen, Suche, Schwierige Fragen, Beliebte Qeels) direkt zu einer Frage springen
+function frageOeffnen(nr){ FF.nur = ""; FF.bereich = ""; FF.stufe = ""; FF.thema = ""; FF.suche = ""; FF.wahl = +nr; FF.direkt = true; zeige("fragen"); }
 TABS.fragen = async () => {
   const fr = await ladeFragen(); doppelteBerechnen();
-  const themen = [...new Set(fr.map(f => f.t))].sort((a,b) => themaName(a).localeCompare(themaName(b), "de"));
-  $("#inhalt").innerHTML = `<div class="leiste"><h2 style="margin:0">Fragen</h2>
-    <input type="search" id="fSuche" placeholder="Frage, Antwort oder Nr." aria-label="Fragen durchsuchen" value="${esc(FF.suche)}" style="min-width:310px">
-    <select id="fStufe"><option value="">alle Stufen</option>${[1,2,3].map(l => `<option${FF.stufe==l?" selected":""}>${l}</option>`).join("")}</select>
-    <select id="fThema"><option value="">alle Themen</option>${themen.map(t => `<option value="${esc(t)}"${FF.thema===t?" selected":""}>${esc(themaName(t))}</option>`).join("")}</select>
-    <select id="fNur"><option value="">alle</option><option value="ae"${FF.nur==="ae"?" selected":""}>nur geänderte</option><option value="bild"${FF.nur==="bild"?" selected":""}>mit Bild</option><option value="pruef"${FF.nur==="pruef"?" selected":""}>auffällig (ß, Striche, gleiche Antworten)</option>${Object.entries(PRUEF).map(([k,[t]]) => `<option value="${k}"${FF.nur===k?" selected":""}>${esc(t)}</option>`).join("")}</select>
-    <select id="fBereich"><option value="">alle Bereiche</option>${Object.entries(DATEN.bereiche).map(([k,n]) => `<option value="${k}"${FF.bereich===k?" selected":""}>${esc(n)}</option>`).join("")}</select>
-    <span class="rechts"></span><button class="k" id="fNeu">Neue Frage</button></div>
-    <div class="zwei"><div id="fListe"></div><div id="fEdit"><div class="box mu">Frage in der Liste anklicken, um sie zu bearbeiten.</div></div></div>`;
-  const neu = () => { FF.suche = $("#fSuche").value.trim(); FF.stufe = $("#fStufe").value; FF.thema = $("#fThema").value; FF.nur = $("#fNur").value; FF.bereich = $("#fBereich").value; FF.seite = 0; liste(); };
+  if(TAB !== "fragen") return;
+  navZeichnen();
+  kopfAktionen(`<button class="k p" type="button" id="fNeu">${ICON.plus}Neue Frage</button>`);
+  if(FF.nur === "schwer" && !FF_SCHWER){ try{ await schwerLaden(); }catch(e){ FF.nur = ""; } if(TAB !== "fragen") return; }
+  const breit = ffBreit(), direkt = !!FF.direkt; FF.direkt = false;
+  if(!breit && !direkt) FF.wahl = null;   // am Handy zuerst die Liste
+  const alle = [...new Set(fr.map(f => f.t))].sort((a, b) => themaName(a).localeCompare(themaName(b), "de"));
+  const themenOpt = () => `<option value="">Alle Themen</option>` + alle.filter(t => !FF.bereich || bereichVon(t) === FF.bereich).map(t => `<option value="${esc(t)}"${FF.thema === t ? " selected" : ""}>${esc(themaName(t))}</option>`).join("");
+  const nurOpt = [["", "Alle Fragen"], ["ae", "Nur geänderte"], ["schwer", "Nur schwierige (oft falsch)"], ["bild", "Mit Bild"], ["pruef", "Auffällig (ß, Striche, gleiche Antworten)"], ...Object.entries(PRUEF).map(([k, [t]]) => [k, t])];
+  $("#inhalt").innerHTML = `<div class="nv-werkzeug"><label class="nv-feld">${ICON.lupe}<input type="search" id="fSuche" placeholder="Frage, Antwort oder Nr." aria-label="Fragen durchsuchen" value="${esc(FF.suche)}"></label>
+      <select id="fStufe" aria-label="Stufe"><option value="">Alle Stufen</option>${[1, 2, 3].map(l => `<option value="${l}"${+FF.stufe === l ? " selected" : ""}>${esc(STUFE_NAME[l])}</option>`).join("")}</select>
+      <select id="fBereich" aria-label="Bereich"><option value="">Alle Bereiche</option>${Object.entries(DATEN.bereiche).map(([k, n]) => `<option value="${esc(k)}"${FF.bereich === k ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>
+      <select id="fThema" aria-label="Thema">${themenOpt()}</select>
+      <select id="fNur" aria-label="Auswahl">${nurOpt.map(([v, t]) => `<option value="${v}"${FF.nur === v ? " selected" : ""}>${esc(t)}</option>`).join("")}</select>
+      <span class="mu klein" id="fZahl"></span></div>
+    <div class="ff-raster nv-liste-detail${FF.wahl != null && !breit ? " lesend" : ""}" id="ff"><section class="nv-karte nv-liste" aria-label="Fragen" id="fListe"></section><section class="nv-karte nv-detail ff-detail" id="fEdit" aria-live="polite"></section></div>`;
+  const neu = () => { FF.suche = $("#fSuche").value.trim(); FF.stufe = $("#fStufe").value; FF.thema = $("#fThema").value; FF.nur = $("#fNur").value; FF.bereich = $("#fBereich").value; FF.seite = 0; fragenListe(); };
   let t; $("#fSuche").oninput = () => { clearTimeout(t); t = setTimeout(neu, 200); };
-  $("#fStufe").onchange = $("#fThema").onchange = $("#fNur").onchange = $("#fBereich").onchange = neu;
-  $("#fNeu").onclick = () => { const max = [...fr.map(f => +f.nr||0), ...[...AE.fragen.values()].map(a => +a.neu?.nr||0)].reduce((m, x) => Math.max(m, x), 0); const letzte = (CFG.fragenDateien||[]).slice(-1)[0];
-    fragenEdit({nr:max+1, t:FF.thema || fr[0].t, l:+FF.stufe || 1, q:"", a:["","","",""], e:"", m:"", s:"", _datei:letzte, _neu:true}); };
-  liste();
-  if(FF.wahl != null){ const f = aktuelleFrage(FF.wahl); if(f) fragenEdit(f); }
+  $("#fStufe").onchange = $("#fThema").onchange = neu;
+  $("#fBereich").onchange = () => { FF.bereich = $("#fBereich").value; if(FF.thema && FF.bereich && bereichVon(FF.thema) !== FF.bereich) FF.thema = ""; $("#fThema").innerHTML = themenOpt(); neu(); };
+  $("#fNur").onchange = async () => {
+    if($("#fNur").value === "schwer" && !FF_SCHWER){ $("#fZahl").textContent = "Lädt die Statistik …";
+      try{ await schwerLaden(); }catch(e){ melde(sbAn() && sbSitzung() ? e.message : "Die Antwort-Statistik gibt es nur mit dem eigenen Server.", "fe"); $("#fNur").value = ""; }
+      if(TAB !== "fragen") return; }
+    neu(); };
+  $("#fNeu").onclick = () => { const max = [...fr.map(f => +f.nr || 0), ...[...AE.fragen.values()].map(a => +a.neu?.nr || 0)].reduce((m, x) => Math.max(m, x), 0); const letzte = (CFG.fragenDateien || []).slice(-1)[0];
+    fragenEdit({nr:max + 1, t:FF.thema || fr[0].t, l:+FF.stufe || 1, q:"", a:["", "", "", ""], e:"", m:"", s:"", _datei:letzte, _neu:true}); };
+  if(FF.wahl != null){ const idx = gefilterteFragen().findIndex(x => +x.nr === +FF.wahl); if(idx >= 0) FF.seite = Math.floor(idx / FF_PRO); }
+  fragenListe();
+  const f = FF.wahl != null ? aktuelleFrage(FF.wahl) : null;
+  if(f){ fragenEdit(f); const tr = $(`#fListe tr[data-nr="${+FF.wahl}"]`); if(tr && breit) tr.scrollIntoView({block:"nearest"}); } else fragenLeer();
 };
 const PRUEF = {
   ss:    ["«ß» statt «ss»", f => /ß/.test([f.q, ...(f.a||[]), f.e, f.m].join(" "))],
@@ -1751,38 +1927,59 @@ function gefilterteFragen(){
   const basis = DATEN.fragen.map(f => AE.fragen.has(+f.nr) ? (AE.fragen.get(+f.nr).loeschen ? {...f, _weg:true} : AE.fragen.get(+f.nr).neu) : f);
   for(const [nr, a] of AE.fragen) if(a.neu && a.neu._neu && !DATEN.fragen.some(f => +f.nr === nr)) basis.push(a.neu);
   return basis.filter(f => (!FF.stufe || +f.l === +FF.stufe) && (!FF.thema || f.t === FF.thema)
-    && (FF.nur !== "ae" || AE.fragen.has(+f.nr)) && (FF.nur !== "bild" || f.img) && (FF.nur !== "pruef" || auffaellig(f)) && (!PRUEF[FF.nur] || PRUEF[FF.nur][1](f)) && (!FF.bereich || bereichVon(f.t) === FF.bereich)
+    && (FF.nur !== "ae" || AE.fragen.has(+f.nr)) && (FF.nur !== "schwer" || (FF_SCHWER && FF_SCHWER.has(+f.nr))) && (FF.nur !== "bild" || f.img) && (FF.nur !== "pruef" || auffaellig(f)) && (!PRUEF[FF.nur] || PRUEF[FF.nur][1](f)) && (!FF.bereich || bereichVon(f.t) === FF.bereich)
     && (!q || String(f.nr) === q || [f.q, ...(f.a||[]), f.e, f.m].join(" ").toLowerCase().includes(q)));
 }
-function liste(){
-  const l = gefilterteFragen(), pro = 100, seiten = Math.max(1, Math.ceil(l.length / pro)); FF.seite = Math.min(FF.seite, seiten - 1);
-  const teil = l.slice(FF.seite * pro, FF.seite * pro + pro);
-  $("#fListe").innerHTML = `<table><thead><tr><th>Nr.</th><th>St.</th><th>Thema</th><th>Frage</th><th>Richtig</th></tr></thead><tbody>${teil.map(f => `<tr class="klick${+FF.wahl === +f.nr ? " wahl" : ""}" data-nr="${+f.nr}"><td class="nowrap">${+f.nr}${AE.fragen.has(+f.nr) ? ' <span class="wa">●</span>' : ""}</td><td>${+f.l}</td><td class="klein">${esc(themaName(f.t))}</td><td${f._weg ? ' style="text-decoration:line-through"' : ""}>${esc(f.q)}${f.img ? ' <span class="marke">Bild</span>' : ""}</td><td class="klein">${esc((f.a||[])[0])}</td></tr>`).join("") || `<tr><td colspan="5" class="mu">Keine Treffer</td></tr>`}</tbody></table>
-    <div class="seiten"><button class="k" id="fZur"${FF.seite ? "" : " disabled"}>‹</button><span class="mu">${zahl(l.length)} Fragen · Seite ${FF.seite + 1} von ${seiten}</span><button class="k" id="fVor"${FF.seite < seiten - 1 ? "" : " disabled"}>›</button></div>`;
-  $("#fZur").onclick = () => { FF.seite--; liste(); }; $("#fVor").onclick = () => { FF.seite++; liste(); };
-  $$("#fListe tbody tr[data-nr]").forEach(tr => tr.onclick = () => { const f = aktuelleFrage(+tr.dataset.nr) || DATEN.fragen.find(x => +x.nr === +tr.dataset.nr); FF.wahl = +tr.dataset.nr; $$("#fListe tr.wahl").forEach(x => x.classList.remove("wahl")); tr.classList.add("wahl"); fragenEdit(f); });
+function fragenListe(){
+  const box = $("#fListe"); if(!box) return;
+  const l = gefilterteFragen(), seiten = Math.max(1, Math.ceil(l.length / FF_PRO)); FF.seite = Math.min(FF.seite, seiten - 1);
+  const teil = l.slice(FF.seite * FF_PRO, FF.seite * FF_PRO + FF_PRO), alle = DATEN.fragen.length;
+  const z = $("#fZahl"); if(z) z.textContent = l.length === alle && !AE.fragen.size ? mz(l.length, "Frage", "Fragen") : `${zahl(l.length)} von ${mz(alle, "Frage", "Fragen")}`;
+  box.innerHTML = `<table class="ff-tab"><thead><tr><th scope="col">Nr.</th><th scope="col">Stufe</th><th scope="col">Thema</th><th scope="col">Frage</th><th scope="col">Richtig</th></tr></thead><tbody>${teil.map(f => { const an = +FF.wahl === +f.nr;
+      return `<tr data-nr="${+f.nr}" tabindex="0" class="${an ? "an" : ""}${f._weg ? " weg" : ""}"${an ? ' aria-current="true"' : ""}><td class="nr">${+f.nr}${AE.fragen.has(+f.nr) ? '<span class="ff-punkt" role="img" aria-label="geändert"></span>' : ""}</td>
+        <td class="st"><span class="ff-stufe s${+f.l}" title="${esc(STUFE_NAME[+f.l] || "")}">${+f.l}</span></td><td class="th">${esc(themaName(f.t))}</td><td>${esc(f.q) || '<span class="mu">(noch ohne Frage)</span>'}${f.img ? ' <span class="nv-pill">Bild</span>' : ""}</td><td class="ri">${esc((f.a || [])[0])}</td></tr>`; }).join("") || `<tr><td colspan="5" class="mu">Keine Frage gefunden.</td></tr>`}</tbody></table>
+    <div class="ko-fuss"><span>${l.length ? `${zahl(FF.seite * FF_PRO + 1)} bis ${zahl(FF.seite * FF_PRO + teil.length)} von ${zahl(l.length)}` : ""}</span>${seiten > 1 ? `<div class="knopfreihe"><button class="k klein" type="button" id="fZur"${FF.seite ? "" : " disabled"}>Zurück</button><button class="k klein" type="button" id="fVor"${FF.seite < seiten - 1 ? "" : " disabled"}>Weiter</button></div>` : ""}</div>`;
+  const blaettern = d => { FF.seite += d; fragenListe(); const k = $("#fListe"); if(k) k.scrollIntoView({block:"start"}); };
+  const zur = $("#fZur"), vor = $("#fVor"); if(zur) zur.onclick = () => blaettern(-1); if(vor) vor.onclick = () => blaettern(1);
+  const waehlen = tr => { const nr = +tr.dataset.nr, f = aktuelleFrage(nr) || DATEN.fragen.find(x => +x.nr === nr); if(!f) return; FF.wahl = nr;
+    $$("#fListe tr[data-nr]").forEach(x => { const an = x === tr; x.classList.toggle("an", an); if(an) x.setAttribute("aria-current", "true"); else x.removeAttribute("aria-current"); }); fragenEdit(f); };
+  $$("#fListe tbody tr[data-nr]").forEach(tr => { tr.onclick = () => waehlen(tr); tr.onkeydown = e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); waehlen(tr); } }; });
 }
+function fragenLeer(){ const box = $("#fEdit"); if(box) box.innerHTML = `<div class="nv-leer"><img src="${GI("frage")}" alt="" width="96" height="96"><span>Wähle links eine Frage, um sie zu bearbeiten.</span></div>`; }
 function fragenEdit(f){
-  const themen = [...new Set(DATEN.fragen.map(x => x.t))].sort((a,b) => themaName(a).localeCompare(themaName(b), "de"));
-  const ae = AE.fragen.get(+f.nr);
-  $("#fEdit").innerHTML = `<div class="box"><div class="leiste"><b>Frage Nr. ${+f.nr}</b><span class="mu klein">${esc(f._datei||"")}</span>${ae ? '<span class="wa klein">geändert</span>' : ""}<span class="rechts"></span>${!f._neu ? `<button class="k g" id="eWeg">${ae && ae.loeschen ? "Löschen rückgängig" : "Löschen"}</button>` : ""}</div>
-    <div class="formular">
-      <label>Stufe</label><select id="eL">${[1,2,3].map(l => `<option${+f.l===l?" selected":""}>${l}</option>`).join("")}</select>
-      <label>Thema</label><select id="eT">${themen.map(t => `<option value="${esc(t)}"${f.t===t?" selected":""}>${esc(themaName(t))} (${esc(t)})</option>`).join("")}</select>
-      <label>Frage</label><textarea id="eQ">${esc(f.q)}</textarea>
-      <label class="ok">Richtige Antwort</label><input type="text" id="eA0" value="${esc((f.a||[])[0])}">
-      <label>Falsche Antwort 1</label><input type="text" id="eA1" value="${esc((f.a||[])[1])}">
-      <label>Falsche Antwort 2</label><input type="text" id="eA2" value="${esc((f.a||[])[2])}">
-      <label>Falsche Antwort 3</label><input type="text" id="eA3" value="${esc((f.a||[])[3])}">
-      <label>Erklärung</label><textarea id="eE">${esc(f.e)}</textarea>
-      <label>Merksatz</label><textarea id="eM" style="min-height:40px">${esc(f.m)}</textarea>
-      <label>Quelle</label><input type="text" id="eS" value="${esc(f.s)}">
-      <label>Bild (Code)</label><input type="text" id="eI" value="${esc(f.img||"")}" placeholder="leer = kein Bild">
+  const box = $("#fEdit"); if(!box) return;
+  const themen = [...new Set(DATEN.fragen.map(x => x.t))].sort((a, b) => themaName(a).localeCompare(themaName(b), "de"));
+  if(f.t && !themen.includes(f.t)) themen.push(f.t);
+  const ae = AE.fragen.get(+f.nr), weg = !!(ae && ae.loeschen);
+  const l = gefilterteFragen(), i = l.findIndex(x => +x.nr === +f.nr);
+  const antw = (j, label) => `<div class="ff-antw${j === 0 ? " richtig" : ""}"><span class="mark" aria-hidden="true">${j === 0 ? ICON.haken : j + 1}</span><input type="text" id="eA${j}" aria-label="${label}" value="${esc((f.a || [])[j])}"></div>`;
+  const status = f._neu ? '<span class="nv-pill ak">neu</span>' : weg ? '<span class="nv-pill fe">wird gelöscht</span>' : ae ? '<span class="nv-pill wa">geändert</span>' : "";
+  box.innerHTML = `<div class="nv-karte-kopf"><button class="k klein nv-zurueck" type="button" id="eListe">${ICON.links}Liste</button><h2>Frage ${+f.nr}</h2>${status}
+      <div class="pr-blaettern"><button class="k klein" type="button" id="eVor" aria-label="Vorherige Frage"${i > 0 ? "" : " disabled"}>${ICON.links}</button><button class="k klein" type="button" id="eNach" aria-label="Nächste Frage"${i >= 0 && i < l.length - 1 ? "" : " disabled"}>${ICON.rechts}</button></div></div>
+    <div class="ff-form">
+      <div class="ff-zwei"><div class="ff-f"><label for="eT">Thema</label><select id="eT">${themen.map(t => `<option value="${esc(t)}"${f.t === t ? " selected" : ""}>${esc(themaName(t))}</option>`).join("")}</select></div>
+        <div class="ff-f"><label for="eL">Stufe</label><select id="eL">${[1, 2, 3].map(s => `<option value="${s}"${+f.l === s ? " selected" : ""}>${esc(STUFE_NAME[s])}</option>`).join("")}</select></div></div>
+      <div class="ff-f"><label for="eQ">Frage</label><textarea id="eQ" rows="2">${esc(f.q)}</textarea></div>
+      <div class="ff-f"><span class="lab">Antworten, die erste ist richtig</span>${antw(0, "Richtige Antwort")}${antw(1, "Falsche Antwort 1")}${antw(2, "Falsche Antwort 2")}${antw(3, "Falsche Antwort 3")}</div>
+      <div class="ff-f"><label for="eE">Erklärung</label><textarea id="eE" rows="3">${esc(f.e)}</textarea></div>
+      <div class="ff-f"><label for="eM">Merksatz</label><textarea id="eM" rows="1">${esc(f.m)}</textarea></div>
+      <details class="ff-mehr"${f.s || f.img ? " open" : ""}><summary>${ICON.rechts}Quelle und Bild</summary><div>
+        <div class="ff-f"><label for="eS">Quelle (Titel des Wikipedia-Artikels)</label><input type="text" id="eS" value="${esc(f.s)}"></div>
+        <div class="ff-f"><label for="eI">Bild (Code)</label><input type="text" id="eI" value="${esc(f.img || "")}" placeholder="leer heisst: kein Bild"></div></div></details>
+      <p id="ePruef" class="klein" style="margin:0"></p>
+      ${f._neu ? "" : `<div class="ff-f"><span class="lab">Im Spiel</span><div class="ff-spiel" id="eSpiel" data-nr="${+f.nr}"><div><b>…</b><span>wird geladen</span></div></div></div>`}
+      <div class="ff-f"><span class="lab">Übersetzungen</span><div class="ff-sprachen">${["Englisch", "Französisch", "Italienisch"].map(s => `<span class="nv-pill${ae || f._neu ? " wa" : ""}">${s}</span>`).join("")}<span class="mu klein">${f._neu ? "Neue Fragen erscheinen dort auf Deutsch, bis sie übersetzt sind." : ae ? "Nach deiner Änderung neu übersetzen, sonst steht dort noch die alte Fassung." : "Ändert sich die Frage, braucht es eine neue Übersetzung."}</span></div></div>
+      <div class="knopfreihe">${f._neu ? "" : `<a class="k" href="${B}#qeel=q${+f.nr}" target="_blank" rel="noopener">Auf der Website ansehen</a><button class="k gefahr" type="button" id="eWeg">${weg ? "Löschen rückgängig" : "Löschen"}</button>`}<span class="rechts mu klein">Datei ${esc(f._datei || "")}</span></div>
     </div>
-    <p id="ePruef" class="klein"></p>
-    <div class="leiste" style="margin:0"><span class="rechts"></span>${ae ? '<button class="k" id="eZurueck">Änderung verwerfen</button>' : ""}<button class="k p" id="eOk">Übernehmen</button></div></div>`;
+    <div class="ff-fuss"><span class="rechts"></span>${ae ? `<button class="k" type="button" id="eZurueck">${f._neu ? "Verwerfen" : "Änderung verwerfen"}</button>` : ""}<button class="k p" type="button" id="eOk"${weg ? " disabled" : ""}>Übernehmen</button></div>`;
+  const r = $("#ff"); if(r){ r.classList.add("lesend"); if(!ffBreit()) window.scrollTo(0, 0); }
+  const zurListe = $("#eListe"); if(zurListe) zurListe.onclick = () => { FF.wahl = null; $("#ff").classList.remove("lesend"); fragenListe(); const tr = $(`#fListe tr[data-nr="${+f.nr}"]`); if(tr) tr.scrollIntoView({block:"center"}); };
+  const springe = d => { const n = l[i + d]; if(!n) return; FF.wahl = +n.nr; const s = Math.floor((i + d) / FF_PRO); if(s !== FF.seite){ FF.seite = s; fragenListe(); }
+    $$("#fListe tr[data-nr]").forEach(x => { const an = +x.dataset.nr === +n.nr; x.classList.toggle("an", an); if(an){ x.setAttribute("aria-current", "true"); if(ffBreit()) x.scrollIntoView({block:"nearest"}); } else x.removeAttribute("aria-current"); });
+    fragenEdit(aktuelleFrage(+n.nr) || n); };
+  $("#eVor").onclick = () => springe(-1); $("#eNach").onclick = () => springe(1);
   const lesen = () => { const neu = {...f}; delete neu._weg;
-    neu.l = +$("#eL").value; neu.t = $("#eT").value; neu.q = $("#eQ").value.trim(); neu.a = [0,1,2,3].map(i => $("#eA"+i).value.trim());
+    neu.l = +$("#eL").value; neu.t = $("#eT").value; neu.q = $("#eQ").value.trim(); neu.a = [0, 1, 2, 3].map(j => $("#eA" + j).value.trim());
     neu.e = $("#eE").value.trim(); neu.m = $("#eM").value.trim(); neu.s = $("#eS").value.trim(); const img = $("#eI").value.trim(); if(img) neu.img = img; else delete neu.img;
     if(!neu.s) delete neu.s; return neu; };
   const pruefen = () => { const n = lesen(), p = [];
@@ -1795,9 +1992,20 @@ function fragenEdit(f){
   $("#eOk").onclick = () => { if(!pruefen()) return; const n = JSON.parse(JSON.stringify(lesen()).replace(/ß/g, "ss"));
     const orig = DATEN.fragen.find(x => +x.nr === +f.nr);
     if(orig && JSON.stringify({...orig}) === JSON.stringify(n)) AE.fragen.delete(+f.nr); else AE.fragen.set(+f.nr, {neu:n, orig: orig ? JSON.parse(JSON.stringify(orig)) : null});
-    aenderungenZeigen(); liste(); fragenEdit(n); melde("Übernommen. Zum Veröffentlichen unten «Speichern» drücken."); };
-  const weg = $("#eWeg"); if(weg) weg.onclick = () => { if(ae && ae.loeschen) AE.fragen.delete(+f.nr); else AE.fragen.set(+f.nr, {loeschen:true, neu:f, orig:DATEN.fragen.find(x => +x.nr === +f.nr) || null}); aenderungenZeigen(); liste(); fragenEdit(DATEN.fragen.find(x => +x.nr === +f.nr) || f); };
-  const zur = $("#eZurueck"); if(zur) zur.onclick = () => { AE.fragen.delete(+f.nr); aenderungenZeigen(); liste(); const o = DATEN.fragen.find(x => +x.nr === +f.nr); if(o) fragenEdit(o); else $("#fEdit").innerHTML = ""; };
+    FF.wahl = +f.nr; aenderungenZeigen(); fragenListe(); fragenEdit(n); melde("Übernommen. Zum Veröffentlichen oben «Speichern» drücken."); };
+  const wegK = $("#eWeg"); if(wegK) wegK.onclick = () => { if(weg) AE.fragen.delete(+f.nr); else AE.fragen.set(+f.nr, {loeschen:true, neu:f, orig:DATEN.fragen.find(x => +x.nr === +f.nr) || null}); aenderungenZeigen(); fragenListe(); fragenEdit(DATEN.fragen.find(x => +x.nr === +f.nr) || f); };
+  const zur = $("#eZurueck"); if(zur) zur.onclick = () => { AE.fragen.delete(+f.nr); aenderungenZeigen(); fragenListe(); const o = DATEN.fragen.find(x => +x.nr === +f.nr); if(o) fragenEdit(o); else { FF.wahl = null; fragenLeer(); const rr = $("#ff"); if(rr) rr.classList.remove("lesend"); } };
+  if(!f._neu) fragenSpiel(+f.nr);
+}
+// «Im Spiel»: wie oft die Frage beantwortet wurde und wie oft richtig (anonyme Statistik, nur mit dem eigenen Server)
+async function fragenSpiel(nr){
+  const zeigen = html => { const box = $("#eSpiel"); if(box && +box.dataset.nr === nr) box.innerHTML = html; };
+  if(!sbAn() || !sbSitzung()){ zeigen(`<div><b>-</b><span>nur mit dem eigenen Server</span></div>`); return; }
+  let s = FF_SPIEL.get(nr);
+  if(!s){ try{ s = await rpc("admin_antwort_frage", {p_nr:nr}) || {}; FF_SPIEL.set(nr, s); }catch(e){ zeigen(`<div><b>-</b><span>Statistik nicht erreichbar</span></div>`); return; } }
+  const n = (+s.richtig || 0) + (+s.falsch || 0);
+  zeigen(n ? `<div><b>${zahl(n)}</b><span>Mal beantwortet</span></div><div><b>${pz(s.richtig / n * 100)}</b><span>richtig beantwortet</span></div>${s.zuletzt ? `<div><b>${esc(tag(s.zuletzt))}</b><span>zuletzt gespielt</span></div>` : ""}`
+    : `<div><b>0</b><span>noch keine Antwort gezählt</span></div>`);
 }
 async function fragenSpeichern(){
   const nachDatei = new Map();
@@ -1860,6 +2068,7 @@ async function artikelAktuell(k){ const a = AE.artikel.get(k); if(a) return a.we
 const istKorr = k => AE.artikel.has(k) ? !AE.artikel.get(k).weg : !!DATEN.korr[k];
 TABS.artikel = async () => {
   const l = await ladeArtikelSeiten();
+  if(TAB === "artikel") navZeichnen();
   const buecher = [...new Set(l.map(s => s.b))].sort();
   $("#inhalt").innerHTML = `<div class="leiste"><h2 style="margin:0">Artikel der Bibliothek</h2>
     <input type="search" id="aSuche" placeholder="Titel der Seite" value="${esc(FA.suche)}" style="min-width:240px">
@@ -2613,7 +2822,7 @@ async function spielweltAnsicht(){
     if(gleich) AE.welten.delete(key); else { if(!felder.length) delete op.werte; op.text = `Spielwelt «${g.titel}»: ${name} ${text}`; AE.welten.set(key, op); }
     aenderungenZeigen(); spielweltAnsicht(); };
   $$("#wBox tr[data-i]").forEach(tr => { const {e, aus} = zeilen[+tr.dataset.i];
-    tr.querySelector('[data-a="sperren"]').onclick = () => { if(!aus && aktiv - 1 < minimum && !confirm(`Danach hat «${g.titel}» nur noch ${aktiv - 1} aktive Einträge. Trotzdem sperren?`)) return; setzeOp(e[schl], {gesperrt: !aus}, aus ? "entsperrt" : "gesperrt"); };
+    tr.querySelector('[data-a="sperren"]').onclick = async () => { if(!aus && aktiv - 1 < minimum && !await frage({titel:"Trotzdem sperren?", text:`Danach hat «${esc(g.titel)}» nur noch ${aktiv - 1} aktive Einträge.`, knopf:"Sperren", gefahr:true})) return; setzeOp(e[schl], {gesperrt: !aus}, aus ? "entsperrt" : "gesperrt"); };
     tr.querySelector('[data-a="edit"]').onclick = () => spielweltDialog(reihe, g, e, werte => setzeOp(e[schl], {werte}, "geändert"));
   });
 }
@@ -2706,7 +2915,7 @@ TABS.liga = async () => {
     let t; $("#lgSuche").oninput = e => { clearTimeout(t); t = setTimeout(() => { LG.suche = e.target.value.trim(); zeichnen(); const s = $("#lgSuche"); s.focus(); s.setSelectionRange(s.value.length, s.value.length); }, 250); };
     $("#lgArt").onchange = e => { LG.art = e.target.value; zeichnen(); };
     $$("#inhalt tr[data-id] button[data-g]").forEach(b => b.onclick = async () => { const id = b.closest("tr").dataset.id, sperren = b.dataset.g === "1", k = l.find(x => x.liga_id === id);
-      if(sperren && !confirm(`Klasse «${k.anzeige}» in der Rangliste ausblenden?`)) return;
+      if(sperren && !await frage({titel:"In der Rangliste ausblenden?", text:`Die Klasse «${esc(k.anzeige)}» verschwindet aus der öffentlichen Rangliste. Die Lehrperson und ihre Daten bleiben.`, knopf:"Ausblenden", gefahr:true})) return;
       try{ await rpc("admin_liga_sperren", {p_liga: id, p_gesperrt: sperren}); k.gesperrt = sperren; melde(sperren ? "Gesperrt." : "Entsperrt."); zeichnen(); }catch(e){ melde(e.message, "fe"); } });
   };
   zeichnen();
@@ -2917,7 +3126,7 @@ TABS.zugang = async () => {
   </div></div>`;
   $("#zGhOk").onclick = async () => { const t = $("#zGh").value.trim(); if(!t){ store.del("ep-admin-gh"); statusZeigen(); return; }
     store.set("ep-admin-gh", t);
-    if($("#zGhMerken").checked){ if(!SCHLUESSEL){ const pw = prompt("Zum verschlüsselten Speichern bitte das Passwort deines easyplay-Kontos eingeben:"); if(pw) SCHLUESSEL = await aesAusPasswort(pw); }
+    if($("#zGhMerken").checked){ if(!SCHLUESSEL){ const pw = await frage({titel:"Passwort eingeben", text:"Zum verschlüsselten Speichern des Schlüssels braucht es das Passwort deines easyplay-Kontos.", feld:{label:"Passwort", typ:"password"}, knopf:"Speichern"}); if(pw) SCHLUESSEL = await aesAusPasswort(pw); }
       if(!(await tokenVerschluesseln(t))) melde("Nicht gespeichert: Passwort fehlt.", "fe"); } else { try{ localStorage.removeItem("ep-admin-gh-enc"); }catch(e){} }
     try{ const r = await gh(""); const ok = r.permissions && r.permissions.push; $("#zGhInfo").innerHTML = (ok ? '<span class="ok">Verbunden, Schreibrechte vorhanden.</span>' : '<span class="fe">Verbunden, aber ohne Schreibrechte. Contents: Read and write setzen.</span>') + await tokenRisiko(t); }
     catch(e){ $("#zGhInfo").innerHTML = `<span class="fe">${esc(e.message)}</span>`; store.del("ep-admin-gh"); }
@@ -3293,7 +3502,7 @@ TABS.namen = async () => {
       if(b.dataset.a === "aendern"){
         nameAendernDialog(x, neu => { melde("Neuer Name: " + neu); PRF.zeit = 0; zeige("namen"); });
       } else if(b.dataset.a === "beenden"){
-        if(!confirm(`Duell mit «${x.name}» beenden? Beide Spieler sehen dann, dass der Gegner weg ist.`)) return;
+        if(!await frage({titel:"Duell beenden?", text:`Duell mit «${esc(x.name)}»: beide Spieler sehen dann, dass der Gegner weg ist.`, knopf:"Duell beenden", gefahr:true})) return;
         try{ await rpc("admin_duell_beenden", {p_id: +x.id}); melde("Duell beendet."); zeige("namen"); }catch(e){ melde(e.message, "fe"); }
       } else if(b.dataset.a === "liga"){
         try{ await rpc("admin_liga_sperren", {p_liga: x.id, p_gesperrt: !x.gesperrt}); melde(x.gesperrt ? "Wieder sichtbar." : "In der Rangliste ausgeblendet."); zeige("namen"); }catch(e){ melde(e.message, "fe"); }
@@ -3332,9 +3541,9 @@ TABS.spiele = async () => {
       <table><thead><tr><th>Woche</th>${Object.values(REGION).map(r => `<th>${r}</th>`).join("")}<th>Sieger</th><th></th></tr></thead><tbody>${Object.keys(wochen).sort().reverse().map(w => `<tr data-woche="${esc(w)}"><td class="nowrap"><b>${esc(w)}</b>${w === rg.woche ? ' <span class="mu klein">läuft</span>' : ""}</td>
         ${Object.keys(REGION).map(k => { const v = wochen[w][k] || {punkte:0, spiele:0}; return `<td>${balkenZelle(+v.punkte, maxR)}<span class="mu klein">${zahl(v.spiele)} Spiele</span></td>`; }).join("")}<td>${esc(fuehrt(wochen[w]))}</td><td><button class="k">Korrigieren</button></td></tr>`).join("") || '<tr><td colspan="6" class="mu">Noch keine Punkte im Cup.</td></tr>'}</tbody></table></div>`;
   $("#spNeu").onclick = () => zeige("spiele");
-  $$("#inhalt tr[data-live] button").forEach(b => b.onclick = async () => { if(!confirm("Diesen Live-Eintrag löschen? Die Punkte zählen dann nicht mehr für das Team.")) return;
+  $$("#inhalt tr[data-live] button").forEach(b => b.onclick = async () => { if(!await frage({titel:"Live-Eintrag löschen?", text:"Die Punkte zählen dann nicht mehr für das Team.", knopf:"Löschen", gefahr:true})) return;
     try{ await rpc("admin_live_loeschen", {p_id: +b.closest("tr").dataset.live}); melde("Gelöscht."); zeige("spiele"); }catch(e){ melde(e.message, "fe"); } });
-  $$("#inhalt tr[data-duell] button").forEach(b => b.onclick = async () => { if(!confirm("Duell beenden?")) return;
+  $$("#inhalt tr[data-duell] button").forEach(b => b.onclick = async () => { if(!await frage({titel:"Duell beenden?", text:"Beide Spieler sehen dann, dass der Gegner weg ist.", knopf:"Duell beenden", gefahr:true})) return;
     try{ await rpc("admin_duell_beenden", {p_id: +b.closest("tr").dataset.duell}); melde("Duell beendet."); zeige("spiele"); }catch(e){ melde(e.message, "fe"); } });
   $$("#inhalt tr[data-woche] button").forEach(b => b.onclick = () => { const w = b.closest("tr").dataset.woche, v = wochen[w] || {};
     dialog(`<h2>Regionen-Cup ${esc(w)} korrigieren</h2><p class="mu klein">Zum Beispiel nach Missbrauch. Die Werte werden genau so gesetzt.</p>
@@ -3453,7 +3662,7 @@ TABS.themenplan = async () => {
     try{ await rpc("admin_einstellung_setzen", {p_schluessel:"themenplan", p_wert: sauber}); melde("Themenplan gespeichert. Gilt beim nächsten Öffnen der Seite."); zeige("themenplan"); }catch(e){ melde(e.message, "fe"); }
   };
   $("#tpOk").onclick = () => speichern(plan);
-  $("#tpLeer").onclick = () => { if(confirm("Alle festgelegten Themen entfernen?")) speichern({woche:{}, live:{}}); };
+  $("#tpLeer").onclick = async () => { if(await frage({titel:"Alle festgelegten Themen entfernen?", text:"Danach wählt die Website die Themen wieder automatisch.", knopf:"Entfernen", gefahr:true})) speichern({woche:{}, live:{}}); };
 };
 
 /* ======================= Werbung in Qeels (werbung.json auf GitHub) ======================= */
@@ -3507,7 +3716,7 @@ TABS.werbung = async () => {
   const vw = $("#wbVerwerfen"); if(vw) vw.onclick = () => { WB.daten = JSON.parse(WB.alt); zeige("werbung"); };
   $$("#inhalt .box[data-i]").forEach(box => { const a = d.anzeigen[+box.dataset.i];
     box.querySelectorAll("[data-f]").forEach(el => el.onchange = () => { const f = el.dataset.f; a[f] = el.type === "checkbox" ? el.checked : el.value.trim(); zeige("werbung"); });
-    box.querySelector("[data-weg]").onclick = () => { if(confirm(`Anzeige «${a.titel || a.id}» löschen?`)){ d.anzeigen.splice(+box.dataset.i, 1); zeige("werbung"); } }; });
+    box.querySelector("[data-weg]").onclick = async () => { if(await frage({titel:"Anzeige löschen?", text:`«${esc(a.titel || a.id)}» verschwindet aus der Liste. Auf der Website erst nach dem Speichern.`, knopf:"Löschen", gefahr:true})){ d.anzeigen.splice(+box.dataset.i, 1); zeige("werbung"); } }; });
   $("#wbSpeichern").onclick = async () => {
     const fehler = d.anzeigen.flatMap((a, i) => pruefen(a, i)); if(fehler.length){ melde("Bitte zuerst korrigieren: " + fehler[0], "fe"); return; }
     const neu = ohneSz(d); neu.anzeigen.forEach(a => ["titel", "text", "knopf", "sponsor"].forEach(f => a[f] = String(a[f] || "").replace(/\s*[–—]\s*/g, ", ")));
@@ -3598,7 +3807,9 @@ const MAX_TEST = 9400;   // höchstens möglich pro Test: 25 Fragen x (100 + 100
 TABS.rangliste = async () => {
   const kopf = `<div class="leiste"><h2 style="margin:0">Rangliste</h2><span class="mu klein">Was alle in der Rangliste sehen</span><span class="rechts"></span><button class="k" id="rvNeu">Neu laden</button></div>`;
   if(onlineFehlt(kopf)) return;
+  const start = Date.now();
   try{ RGV.liste = await rpc("admin_rangliste") || []; }catch(e){ $("#inhalt").innerHTML = kopf + `<div class="hinweis fe">${esc(e.message)}</div>`; return; }
+  rangNeu(RGV.liste, start);
   const l = RGV.liste, auff = u => +u.max_wert > MAX_TEST || u.verdacht;
   const zeichnen = () => {
     const q = RGV.suche.toLowerCase();
@@ -3621,8 +3832,8 @@ TABS.rangliste = async () => {
     $("#rvNeu").onclick = () => zeige("rangliste");
     $$("#inhalt tr[data-id] button").forEach(b => b.onclick = async () => { const u = l.find(x => x.id === b.closest("tr").dataset.id);
       try{
-        if(b.dataset.a === "aus"){ await rpc("admin_rangliste_aus", {p_id:u.id, p_aus:!u.aus}); u.aus = !u.aus; melde(u.aus ? "Aus der Rangliste genommen." : "Wieder sichtbar."); zeichnen(); }
-        else if(b.dataset.a === "null"){ if(!confirm(`Alle Punkte von ${u.email} löschen? Das lässt sich nicht rückgängig machen.`)) return; await rpc("admin_punkte_loeschen", {p_id:u.id}); melde("Punkte gelöscht."); zeige("rangliste"); }
+        if(b.dataset.a === "aus"){ await rpc("admin_rangliste_aus", {p_id:u.id, p_aus:!u.aus}); u.aus = !u.aus; PRF.weg.delete(PR_KEY.rang(u)); rangNeu(l, Date.now()); melde(u.aus ? "Aus der Rangliste genommen." : "Wieder sichtbar."); zeichnen(); }
+        else if(b.dataset.a === "null"){ if(!await frage({titel:"Alle Punkte löschen?", text:`Bestwerte, Season und Hardcore von ${esc(u.email)} werden auf null gesetzt. Das lässt sich nicht rückgängig machen.`, knopf:"Punkte löschen", gefahr:true})) return; await rpc("admin_punkte_loeschen", {p_id:u.id}); melde("Punkte gelöscht."); zeige("rangliste"); }
         else if(b.dataset.a === "name"){ NM.suche = u.email; NM.nur = false; NM._gesetzt = true; NM.quelle = "konto"; zeige("namen"); }
       }catch(e){ melde(e.message, "fe"); } });
   };
@@ -3675,16 +3886,16 @@ TABS.vorschlaege = async () => {
     box.querySelectorAll("button[data-a]").forEach(b => b.onclick = async () => {
       try{
         if(b.dataset.a === "ueber"){ vorschlagUebernehmen(v); return; }
-        if(b.dataset.a === "ab"){ const n = prompt("Grund (nur für dich, das Kind sieht «nicht übernommen»):", ""); if(n == null) return; await rpc("admin_vorschlag_status", {p_id:v.id, p_status:"abgelehnt", p_notiz:n}); }
+        if(b.dataset.a === "ab"){ const n = await frage({titel:"Vorschlag ablehnen", text:"Das Kind sieht «nicht übernommen». Der Grund ist nur für dich.", feld:{label:"Grund (freiwillig)", zeilen:3}, knopf:"Ablehnen", gefahr:true}); if(n == null) return; await rpc("admin_vorschlag_status", {p_id:v.id, p_status:"abgelehnt", p_notiz:n.trim()}); }
         if(b.dataset.a === "neu") await rpc("admin_vorschlag_status", {p_id:v.id, p_status:"neu"});
-        if(b.dataset.a === "weg"){ if(!confirm("Vorschlag endgültig löschen?")) return; await rpc("admin_vorschlag_status", {p_id:v.id, p_status:"loeschen"}); }
+        if(b.dataset.a === "weg"){ if(!await frage({titel:"Vorschlag endgültig löschen?", text:"Er verschwindet ganz, auch aus der Liste der abgelehnten.", knopf:"Löschen", gefahr:true})) return; await rpc("admin_vorschlag_status", {p_id:v.id, p_status:"loeschen"}); }
         melde("Gespeichert."); zeige("vorschlaege");
       }catch(e){ melde(e.message, "fe"); } }); });
 };
 function vorschlagUebernehmen(v){
   zeige("fragen");
   let n = 0; const t = setInterval(() => { n++;
-    if($("#fNeu") && DATEN.fragen){ clearInterval(t);
+    if($("#fEdit") && DATEN.fragen){ clearInterval(t);
       const fr = DATEN.fragen, max = [...fr.map(f => +f.nr || 0), ...[...AE.fragen.values()].map(a => +a.neu?.nr || 0)].reduce((m, x) => Math.max(m, x), 0);
       const nr = max + 1, letzte = (CFG.fragenDateien || []).slice(-1)[0];
       VS.uebernahme.set(nr, v.id);
@@ -3710,7 +3921,7 @@ TABS.schwierig = async () => {
   $("#sfListe").innerHTML = `<table><thead><tr><th class="r">Nr.</th><th>Frage</th><th>Richtige Antwort</th><th>Thema</th><th class="r">St.</th><th class="r">Richtig</th><th class="r">Falsch</th><th>Falsch-Anteil</th></tr></thead><tbody>${l.slice(0, 400).map(x => { const f = nachNr.get(+x.nr);
     return `<tr data-nr="${+x.nr}" style="cursor:pointer"><td class="r">${+x.nr}</td><td>${f ? esc(f.q) : '<span class="mu">nicht mehr vorhanden</span>'}</td><td class="klein">${f ? esc((f.a || [])[0]) : ""}</td><td class="klein">${f ? esc(themaName(f.t)) : ""}</td><td class="r">${f ? +f.l : ""}</td>
       <td class="r">${zahl(x.richtig)}</td><td class="r">${zahl(x.falsch)}</td><td style="min-width:140px">${balkenZelle(Math.round(+x.quote), 100)}<span class="klein ${+x.quote > 70 ? "fe" : +x.quote > 50 ? "wa" : "mu"}">${pz(+x.quote)}</span></td></tr>`; }).join("") || `<tr><td colspan="8" class="mu">Noch keine Frage mit mindestens ${SF.min} Antworten.</td></tr>`}</tbody></table>`;
-  $$("#sfListe tr[data-nr]").forEach(tr => tr.onclick = () => { FF.nur = ""; FF.bereich = ""; FF.stufe = ""; FF.thema = ""; FF.suche = ""; FF.wahl = +tr.dataset.nr; zeige("fragen"); });
+  $$("#sfListe tr[data-nr]").forEach(tr => tr.onclick = () => { frageOeffnen(tr.dataset.nr); });
 };
 
 /* ======================= Beliebte Qeels ======================= */
@@ -3728,7 +3939,7 @@ TABS.qeels = async () => {
     <table><thead><tr><th class="r">#</th><th>Art</th><th>Qeel</th><th>Likes</th><th class="r">Kommentare</th><th class="r">Gemeldet</th><th>Letzter Kommentar</th></tr></thead><tbody>${l.map((x, i) => { const t = titel(x.id);
       return `<tr${t.nr ? ` data-nr="${t.nr}" style="cursor:pointer"` : ""}><td class="r">${i + 1}</td><td class="klein">${esc(t.art)}</td><td>${esc(t.text)}${t.zusatz ? ` <span class="mu klein">${esc(t.zusatz)}</span>` : ""}</td><td style="min-width:150px">${balkenZelle(+x.likes, max)}</td><td class="r">${zahl(x.kommentare)}</td><td class="r ${+x.gemeldet ? "wa" : ""}">${zahl(x.gemeldet)}</td><td class="nowrap klein">${x.zuletzt ? vorZeit(x.zuletzt) : ""}</td></tr>`; }).join("") || '<tr><td colspan="7" class="mu">Noch keine Likes oder Kommentare.</td></tr>'}</tbody></table>`;
     const b = $("#qtFr"); if(b) b.onclick = async () => { b.disabled = true; b.textContent = "Lädt …"; await ladeFragen().catch(() => {}); zeichnen(); };
-    $$("#qtListe tr[data-nr]").forEach(tr => tr.onclick = () => { FF.nur = ""; FF.bereich = ""; FF.stufe = ""; FF.thema = ""; FF.suche = ""; FF.wahl = +tr.dataset.nr; zeige("fragen"); }); };
+    $$("#qtListe tr[data-nr]").forEach(tr => tr.onclick = () => { frageOeffnen(tr.dataset.nr); }); };
   zeichnen();
 };
 
@@ -3750,7 +3961,7 @@ TABS.rundmail = async () => {
   $("#rmBetreff").oninput = $("#rmText").oninput = pruefen; pruefen();
   const senden = async an => {
     const betreff = $("#rmBetreff").value.replace(/ß/g, "ss").trim(), text = $("#rmText").value.replace(/ß/g, "ss").replace(/\s*[–—]\s*/g, ", ").trim();
-    if(an === "lehrpersonen" && !confirm(`Mitteilung «${betreff}» jetzt an ${info.lehrpersonen} Lehrpersonen senden?`)) return;
+    if(an === "lehrpersonen" && !await frage({titel:"Jetzt senden?", text:`Die Mitteilung «${esc(betreff)}» geht an ${esc(zahl(info.lehrpersonen))} Lehrpersonen, jede bekommt eine eigene Mail.`, knopf:"Senden"})) return;
     $("#rmInfo").textContent = "Wird gesendet …";
     try{ const r = await api("rundmail", {method:"POST", body:{an, betreff, text}});
       $("#rmInfo").innerHTML = `<span class="ok">${zahl(r.gesendet)} Mail${r.gesendet === 1 ? "" : "s"} gesendet.</span>${r.fehler && r.fehler.length ? ` <span class="fe">Fehlgeschlagen: ${esc(r.fehler.join(", "))}</span>` : ""}`;
@@ -3761,7 +3972,7 @@ TABS.rundmail = async () => {
 };
 
 /* ======================= Speichern ======================= */
-$("#aeVerwerfen").onclick = () => { if(!confirm("Alle nicht gespeicherten Änderungen verwerfen?")) return; AE.fragen.clear(); AE.bilder.clear(); if(AE.freigabe) AE.freigabe.clear(); AE.welten.clear(); AE.artikel.clear(); aenderungenZeigen(); zeige(TAB); };
+$("#aeVerwerfen").onclick = async () => { if(!await frage({titel:"Änderungen verwerfen?", text:"Alle Änderungen, die noch nicht auf GitHub gespeichert sind, gehen verloren.", knopf:"Verwerfen", gefahr:true})) return; AE.fragen.clear(); AE.bilder.clear(); if(AE.freigabe) AE.freigabe.clear(); AE.welten.clear(); AE.artikel.clear(); aenderungenZeigen(); zeige(TAB); };
 $("#aeListe").onclick = () => { const d = $("#dlg");
   d.innerHTML = `<h2>Nicht gespeicherte Änderungen</h2><ul>${[...AE.artikel].map(([k, a]) => `<li>Artikel «${esc(a.titel||k)}»: ${a.weg ? "Original wiederherstellen" : "geändert"}</li>`).join("")}${[...AE.fragen].map(([nr, a]) => `<li>Frage ${nr}: ${a.loeschen ? "löschen" : a.neu._neu && !DATEN.fragen.some(f => +f.nr === nr) ? "neu" : "geändert"} · ${esc((a.neu.q||"").slice(0,80))}</li>`).join("")}${AE.freigabe && AE.freigabe.size ? `<li>${AE.freigabe.size} Bilder als passend markiert</li>` : ""}${[...AE.bilder].map(([k, a]) => `<li>Bild «${esc((DATEN.seiten||[]).find(s => s.k === k)?.t || k)}»: ${a.entfernen ? "entfernen" : a.upload ? "eigenes Bild" : "ersetzen"}</li>`).join("")}${[...AE.welten.values()].map(op => `<li>${esc(op.text)} <span class="mu klein">(${esc(op.datei)})</span></li>`).join("")}</ul><div class="leiste"><span class="rechts"></span><button class="k" id="dZu">Schliessen</button></div>`;
   d.showModal(); $("#dZu").onclick = () => d.close(); };
@@ -3784,7 +3995,7 @@ async function tokenVerschluesseln(t){ if(!SCHLUESSEL) return false; const iv = 
   try{ localStorage.setItem("ep-admin-gh-enc", JSON.stringify({iv:b64(iv), c:b64(c)})); }catch(e){} return true; }
 async function tokenEntschluesseln(){ try{ const e = JSON.parse(localStorage.getItem("ep-admin-gh-enc") || "null"); if(!e || !SCHLUESSEL) return "";
   return new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM", iv:ab64(e.iv)}, SCHLUESSEL, ab64(e.c))); }catch(e){ return ""; } }
-function abmelden(){ if(offen() && !confirm("Nicht gespeicherte Änderungen gehen verloren. Trotzdem abmelden?")) return;
+async function abmelden(){ if(offen() && !await frage({titel:"Trotzdem abmelden?", text:"Nicht gespeicherte Änderungen gehen verloren.", knopf:"Abmelden", gefahr:true})) return;
   AE.fragen.clear(); AE.bilder.clear(); store.del("ep-admin-sitzung"); store.del("ep-admin-sb"); try{ sessionStorage.removeItem("ep-admin-gh"); }catch(e){} SCHLUESSEL = null; location.replace(location.pathname); }
 function angemeldet(){ const l = store.get("ep-admin-sitzung", null); return l && l.bis > Date.now() && sbSitzung(); }
 async function anmelden(e){

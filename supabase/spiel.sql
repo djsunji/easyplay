@@ -256,6 +256,17 @@ end $$;
 revoke all on function public.admin_antworten_summe() from public;
 grant execute on function public.admin_antworten_summe() to authenticated;
 
+-- Eine einzelne Frage: wie oft richtig und falsch beantwortet (Verwaltung › Inhalte › Fragen). Ohne Antworten: {}
+create or replace function public.admin_antwort_frage(p_nr integer) returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.ist_admin() then raise exception 'nur fuer Admins'; end if;
+  return coalesce((select jsonb_build_object('richtig', a.richtig, 'falsch', a.falsch, 'zuletzt', a.zuletzt)
+                     from public.frage_antworten a where a.nr = p_nr), '{}'::jsonb);
+end $$;
+revoke all on function public.admin_antwort_frage(integer) from public;
+grant execute on function public.admin_antwort_frage(integer) to authenticated;
+
 -- ---------- 4. Verwaltung ----------
 -- Auskunft: alles, was über ein Konto gespeichert ist (für Anfragen von Eltern nach dem Datenschutzgesetz)
 create or replace function public.admin_konto_auskunft(p_id uuid) returns jsonb

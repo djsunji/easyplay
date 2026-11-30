@@ -69,6 +69,10 @@ test("Rangliste, Vorschläge, Antworten, Auskunft, Lehrpersonen, Qeels, Rundmail
   const aw = await rpc("admin_antworten", { p_min: 1 }, admin.token);
   const n1 = aw.j.find(x => x.nr === 1); assert.ok(n1.falsch >= 6 && n1.richtig >= 3); assert.ok(!aw.j.some(x => x.nr === 0));
   assert.ok((await rpc("admin_antworten_summe", {}, admin.token)).j.antworten >= 12);
+  const ef = await rpc("admin_antwort_frage", { p_nr: 1 }, admin.token);
+  assert.equal(ef.status, 200, JSON.stringify(ef.j)); assert.ok(ef.j.falsch >= 6 && ef.j.richtig >= 3);
+  assert.deepEqual((await rpc("admin_antwort_frage", { p_nr: 987654 }, admin.token)).j, {});
+  assert.notEqual((await rpc("admin_antwort_frage", { p_nr: 1 }, lea.token)).status, 200);
 
   // Lehrperson im Detail
   r = await fetch(B + "/rest/v1/lehrer_klassen", { method: "POST", headers: { ...H(lehrer.token), Prefer: "return=representation" }, body: JSON.stringify({ name: "5a" }) });
