@@ -1932,6 +1932,8 @@ ${R} .btitel,${R} .bunter,.zauber .zbuch[data-buch] .zvorne .btitel,.zauber .zbu
   /* Titel so verkleinern, dass er samt Schräglage im inneren Goldrahmen bleibt */
   const SCHRAEG = 9 * Math.PI / 180;
   function passen(t){ const box = t.parentElement; if(!box) return;
+    /* Titel nur für Vorleser (seit Dejans Büchern mit eingebautem Titel unsichtbar, 1 px): nichts einpassen */
+    if(t.offsetWidth <= 2 && t.offsetHeight <= 2){ if(t.style.getPropertyValue("font-size")) t.style.removeProperty("font-size"); return; }
     const cs = getComputedStyle(box), frei = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     if(frei <= 0) return;
     t.style.removeProperty("font-size");
@@ -1998,10 +2000,13 @@ ${P} .regal .ep-brett{position:absolute;left:-14px;right:-14px;height:24px;z-ind
   function bretter(){
     const bu = document.querySelector('html[data-scr="lib"] #app .regal .buecher'); if(!bu) return;
     einpassen(bu);
-    bu.querySelectorAll(":scope > .ep-brett").forEach(x => x.remove());
     const reihen = new Map();
     bu.querySelectorAll(":scope > .buch").forEach(b => { const t = b.offsetTop; const h = b.offsetHeight; if(!h) return; const r = reihen.get(t); if(!r || h > r) reihen.set(t, h); });
-    reihen.forEach((h, t) => { const d = document.createElement("div"); d.className = "ep-brett"; d.setAttribute("aria-hidden", "true"); d.style.top = Math.round(t + h * .875) + "px"; bu.appendChild(d); });
+    /* nur neu einsetzen, wenn sich die Reihen verschoben haben (sonst lösten die neuen Bretter jedes Mal weitere Beobachter aus) */
+    const soll = [...reihen].map(([t, h]) => Math.round(t + h * .875) + "px"), ist = [...bu.querySelectorAll(":scope > .ep-brett")].map(x => x.style.top);
+    if(soll.join() === ist.join()) return;
+    bu.querySelectorAll(":scope > .ep-brett").forEach(x => x.remove());
+    soll.forEach(top => { const d = document.createElement("div"); d.className = "ep-brett"; d.setAttribute("aria-hidden", "true"); d.style.top = top; bu.appendChild(d); });
   }
   let tm; const bald = () => { clearTimeout(tm); tm = setTimeout(bretter, 80); };
   new MutationObserver(m => { if(m.some(x => [...x.addedNodes].some(n => n.nodeType === 1 && !n.classList.contains("ep-brett")))) bald(); }).observe(document.body, {childList:true, subtree:true});

@@ -713,7 +713,9 @@ window.renderHome = function(){
     if(w){ const tmp = document.createElement("div"); tmp.innerHTML = w; const duell = hero.querySelector(".ep-bereit"); if(duell) duell.before(tmp.firstElementChild); else (ber || hero).insertAdjacentElement("afterend", tmp.firstElementChild); }
     binden(document.getElementById("app")); tachoBinden();
     if(cdTimer) clearInterval(cdTimer);
-    cdTimer = setInterval(() => { const el = document.getElementById("epLiveCd"); if(!el || S.screen !== "home"){ clearInterval(cdTimer); cdTimer = null; return; } const nl = liveNaechster(); if(!nl) return; if(liveStatus(nl) === "jetzt"){ render(); return; } el.textContent = dauerText(nl.start - Date.now()); }, 1000);
+    cdTimer = setInterval(() => { const el = document.getElementById("epLiveCd"); if(!el || S.screen !== "home"){ clearInterval(cdTimer); cdTimer = null; return; } const nl = liveNaechster(); if(!nl) return; if(liveStatus(nl) === "jetzt"){ render(); return; }
+      /* nur den Textinhalt ändern (keine neuen Knoten): sonst laufen jede Sekunde alle Beobachter der Seite an */
+      const t = dauerText(nl.start - Date.now()), n = el.firstChild; if(n && n.nodeType === 3 && el.childNodes.length === 1){ if(n.nodeValue !== t) n.nodeValue = t; } else el.textContent = t; }, 1000);
   }catch(e){ console.warn("startseite.js", e); }
   return r;
 };
