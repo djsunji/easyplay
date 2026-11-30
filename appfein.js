@@ -342,10 +342,12 @@ function heuteEinpassen(){
   const ap = document.querySelector("#app > .ap-heute"); if(!ap) return;
   ["ap-woche", "ap-weiter", "ap-fakt"].forEach(k => { const e = ap.querySelector(":scope > ." + k); if(e) e.style.display = ""; });
   ap.classList.remove("af-eng", "af-karu-eng");
-  /* Karussell: passt der Inhalt jeder Folie (Titel, Text, Knopf) in ihre Höhe? Sonst würden Texte abgeschnitten. */
+  /* Karussell: passt der Inhalt jeder Folie (Titel, Text, Knopf) in ihre Höhe? Sonst würden Texte abgeschnitten.
+     Den Abstand über dem Knopf nicht mitzählen: er ist margin-top:auto (stil.js) und füllt nur den freien Platz.
+     Vorher galt so jede Folie als zu eng: Wochen-Challenge immer ausgeblendet, Titel klein (30.11.). */
   const karuEng = () => [...ap.querySelectorAll(".ap-karu .ap-held .apht")].some(t => {
     const cs = getComputedStyle(t), gap = parseFloat(cs.rowGap) || 0, kids = [...t.children].filter(k => getComputedStyle(k).display !== "none");
-    const noetig = kids.reduce((n, k) => { const kc = getComputedStyle(k); return n + Math.max(k.scrollHeight, k.offsetHeight) + (parseFloat(kc.marginTop) || 0) + (parseFloat(kc.marginBottom) || 0); }, 0) + gap * Math.max(0, kids.length - 1);
+    const noetig = kids.reduce((n, k) => { const kc = getComputedStyle(k); return n + Math.max(k.scrollHeight, k.offsetHeight) + (k.classList.contains("ap-weissbtn") ? 0 : (parseFloat(kc.marginTop) || 0) + (parseFloat(kc.marginBottom) || 0)); }, 0) + gap * Math.max(0, kids.length - 1);
     return noetig > t.clientHeight + 1; });
   const zuViel = () => ap.scrollHeight > ap.clientHeight + 1 || karuEng();
   for(const k of ["ap-weiter", "ap-fakt", "ap-woche"]){ if(!zuViel()) break; const e = ap.querySelector(":scope > ." + k); if(e) e.style.display = "none"; }
