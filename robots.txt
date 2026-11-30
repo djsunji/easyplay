@@ -76,10 +76,12 @@ Allow: /qeels-ch/
 Allow: /manifest.webmanifest
 Allow: /*.js$
 Allow: /*.css$
+Allow: /googlec3047e1f115d7fd6.html
 Disallow: /
 
-# ---------- Alle anderen: gesperrt ----------
+# ---------- Alle anderen: gesperrt (ausser der Bestätigungsdatei der Google Search Console) ----------
 User-agent: *
+Allow: /googlec3047e1f115d7fd6.html
 Disallow: /
 
 Sitemap: https://easyplay.ch/sitemap.xml
