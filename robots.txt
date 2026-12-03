@@ -80,7 +80,16 @@ Allow: /*.css$
 Allow: /googlec3047e1f115d7fd6.html
 Allow: /BingSiteAuth.xml
 Allow: /ads.txt
+Allow: /favicon.ico
 Allow: /sitemap.xml
+Disallow: /
+
+# ---------- Google-Bilder: nur das Symbol der Website (für das kleine Symbol in den Suchergebnissen) ----------
+User-agent: Googlebot-Image
+Allow: /favicon.ico
+Allow: /img/favicon-48.png
+Allow: /img/app-192.png
+Allow: /img/apple-touch-icon.png
 Disallow: /
 
 # ---------- Alle anderen: gesperrt (ausser den Bestätigungsdateien von Google und Bing und ads.txt) ----------
@@ -88,6 +97,7 @@ User-agent: *
 Allow: /googlec3047e1f115d7fd6.html
 Allow: /BingSiteAuth.xml
 Allow: /ads.txt
+Allow: /favicon.ico
 Disallow: /
 
 Sitemap: https://easyplay.ch/sitemap.xml
