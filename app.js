@@ -652,7 +652,7 @@ const zuletzt = () => { try{ return JSON.parse(localStorage.getItem((E().K && E(
 
 function heuteHTML(){
   const ES = E(), n = (S.profil && S.profil.name) || "";
-  let anz = 0; try{ anz = allCount(); }catch(e){}
+  let anz = 0; try{ anz = allCountAnzeige(); }catch(e){}
   const themen = Object.keys(THEMA).filter(id => !THEMA[id].menu).length;
   const s = ES.serie ? ES.serie() : {n:0}, lv = ES.level ? ES.level() : null, tq = ES.tagesquiz ? ES.tagesquiz() : null, nf = ES.fehlerAnzahl ? ES.fehlerAnzahl() : 0;
   const li = liveInfo(), fk = ES.fakt ? ES.fakt() : null, zl = zuletzt();

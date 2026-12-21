@@ -586,7 +586,7 @@ function stufeSetzen(n){
   if(alt === n) return;
   // Rest der Startseite ohne Neuaufbau nachführen
   try{ document.querySelectorAll("#app .level[data-s]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.s === n));
-    const lb = document.querySelector("#bereiche small"); if(lb) lb.textContent = `${allCountL(n)} Fragen für ${stufeObj().name} · ${allCount()} insgesamt`;
+    const lb = document.querySelector("#bereiche small"); if(lb) lb.textContent = `${allCountL(n)} Fragen für ${stufeObj().name} · ${allCountAnzeige()} insgesamt`;
     document.querySelectorAll("#app .bereiche .bereich[data-b]").forEach(b => { const be = BEREICHE.find(x => x.id === b.dataset.b), p = b.querySelector(".count-pill"); if(be && p) p.textContent = countBereich(be, n) + " Fragen"; });
   }catch(e){ console.warn("startseite.js", e); }
 }
@@ -667,7 +667,7 @@ function heldSlides(){
 }
 function startseiteHTML(){
   const n = name(), themen = Object.keys(THEMA).filter(id => !THEMA[id].menu).length;
-  let anz = 0; try{ anz = allCount(); }catch(e){}
+  let anz = 0; try{ anz = allCountAnzeige(); }catch(e){}
   return `<div class="ep-banner"><div class="ept"><img class="eplogo" src="${typeof ICON_SRC !== "undefined" ? ICON_SRC : "img/fragezeichen.webp"}" alt="easyplay">
       <h1 class="epslogan">${n ? "Hoi " + h(n) + "! " : ""}Spiel dich schlau!</h1>
       <div class="ep-pills"><span><b>${zahl(anz)}</b> Fragen</span><span><b>${themen}</b> Themen</span><span><b>3</b> Stufen</span><span>🇨🇭 mit Schweiz-Wissen</span></div>

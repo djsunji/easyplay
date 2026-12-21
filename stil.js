@@ -4283,3 +4283,45 @@ html.qq-an body:not(.ep-app) #app > .qtop .bar.ep-balken > i::before{content:"";
     setzen(); };
   start();
 })();
+
+/* ===== Live-Wettbewerb: Felder, Stufenwahl und Anzahl im neuen Stil (wie die Duell-Einstellungen) =====
+   Vorher: Stufe als dunkle bzw. leere weisse Kästchen mit Emoji, Zahl und «Fragen» kaum lesbar auf Blau. */
+(function(){ const c = document.createElement("style"); c.id = "ep-live-felder-css";
+const L = "html[data-scr=\"live\"] body #app .mode";
+c.textContent = `
+${L} :is(select.sel,input.sel,input.pin){width:100%;min-height:50px!important;border-radius:16px!important;border:2px solid #E4DEFA!important;background:#F7F4FF!important;color:#2E2560!important;
+  font:700 15px Lexend,system-ui,sans-serif!important;padding:0 14px!important;box-shadow:inset 0 1px 2px rgba(40,20,100,.06)!important;text-shadow:none!important}
+${L} input.pin:not(.name){font:800 24px Lexend,sans-serif!important;letter-spacing:.35em;text-align:center}
+${L} input.pin.name{text-align:center}
+${L} :is(select.sel,input.sel,input.pin)::placeholder{color:#A79FCC;opacity:1;letter-spacing:.12em;font-weight:700}
+${L} input.pin.name::placeholder,${L} input.sel::placeholder{letter-spacing:0}
+${L} :is(select.sel,input.sel,input.pin):focus{outline:none;border-color:#A43BE0!important;box-shadow:0 0 0 3px rgba(255,255,255,.55),0 0 0 6px rgba(164,59,224,.35)!important}
+${L} .lvstufe{display:grid!important;grid-template-columns:repeat(4,1fr);gap:6px!important;background:none!important;padding:0!important;border:0!important}
+${L} .lvstufe .seg{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:0!important;padding:8px 2px!important;border-radius:16px!important;
+  border:2px solid #E4DEFA!important;background:#F7F4FF!important;color:#2E2560!important;font:700 12px Lexend,sans-serif!important;box-shadow:0 2px 6px rgba(30,20,90,.12)!important;text-shadow:none!important;white-space:nowrap}
+${L} .lvstufe .seg .sgi{font-size:0;line-height:0}
+${L} .lvstufe .seg .sgi img{width:32px;height:32px;object-fit:contain;display:block}
+${L} .lvstufe .seg .sgt{color:inherit!important}
+${L} .lvstufe .seg[aria-pressed="true"]{background:linear-gradient(135deg,#6A4BFF,#A43BE0 55%,#E8409F)!important;border-color:#fff!important;color:#fff!important;box-shadow:0 4px 12px rgba(110,50,200,.4)!important}
+${L} .lvanzahl{display:flex!important;align-items:center;justify-content:center;gap:10px;margin:4px 0 8px!important}
+${L} .lvanzahl b{min-width:52px;height:52px;padding:0 6px;border-radius:999px;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#FFF6C8,#FFD54A 55%,#E0A800)!important;
+  -webkit-background-clip:border-box!important;background-clip:border-box!important;color:#5A2A00!important;-webkit-text-fill-color:#5A2A00!important;font:800 22px Lexend,sans-serif!important;box-shadow:0 2px 6px rgba(0,0,0,.25),inset 0 -2px 3px rgba(150,90,0,.3)}
+${L} .lvanzahl span{color:#fff!important;font:800 16px Lexend,sans-serif!important;text-shadow:0 1px 3px rgba(0,0,0,.3)}
+${L} .lvskala span{color:rgba(255,255,255,.9)!important;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+${L} .lvslider{background:linear-gradient(90deg,#FFD54A,#FF9A1F var(--p,15%),rgba(255,255,255,.55) var(--p,15%))!important;border:1.5px solid rgba(255,255,255,.8);box-shadow:inset 0 1px 3px rgba(0,0,0,.18)}
+${L} .lvslider::-webkit-slider-thumb{border-color:#E0A800!important}
+${L} .lvslider::-moz-range-thumb{border-color:#E0A800!important}
+${L} :is(.help,.lvtreffer){color:rgba(255,255,255,.95)!important;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+`;
+document.head.appendChild(c);
+})();
+
+/* ===== Abenteuer: Kapiteltitel in der Leiste nicht mit «…» kürzen, sondern auf zwei Zeilen umbrechen ===== */
+(function(){ const c = document.createElement("style"); c.id = "ep-xa-titel-css";
+c.textContent = `
+html body #app .xa-leiste .xa-pill.titel.titel{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.15;text-align:center;
+  border-radius:18px!important;display:flex;align-items:center;justify-content:center;min-height:40px;padding-top:5px!important;padding-bottom:5px!important;overflow-wrap:anywhere;hyphens:auto}
+@media (max-width:560px){html body #app .xa-leiste .xa-pill.titel.titel{font-size:.78rem!important;padding-left:10px!important;padding-right:10px!important}}
+`;
+document.head.appendChild(c);
+})();
