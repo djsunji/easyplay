@@ -77,7 +77,7 @@ html.ep-boot #epBoot{display:flex;position:fixed;inset:0;z-index:99999;flex-dire
 <link rel="preload" as="image" href="img/kinder.webp">
 <script>/* Versionsprüfung: Ist diese Seite älter als die veröffentlichte Version (alter Speicher, Browser-Cache,
    Homescreen-App), alles Alte löschen und einmal frisch laden. Höchstens einmal pro 10 Minuten. */
-window.EP_BUILD="ep-2026-12-03-01";
+window.EP_BUILD="ep-2026-12-21-01";
 (function(){ try{
   if(window.claude || window.EP_NATIV || !/^https?:$/.test(location.protocol)){ window.__epVer="ok"; return; }   /* App (alles eingebaut) und Vorschau: keine Prüfung */
   /* Prüft, ob auf dem Server eine neuere Version liegt. Läuft beim Laden UND jedes Mal, wenn die Seite
@@ -3946,11 +3946,11 @@ KANTONE.forEach(kt=>{
 Object.entries(FLAGS).forEach(([k,f])=>{
   if(k==="RK") return;
   BILDFRAGEN.push({t:"bilder",l:["CH","DE","FR","IT","AT"].includes(k)?1:2,img:"f:"+k,s:"Flagge "+f.name,q:"Zu welchem Land oder welcher Organisation gehört diese Flagge?",
-    a:[f.name, ...pick3(Object.values(FLAGS).map(x=>x.name).filter(n=>n!=="Rotes Kreuz"), f.name)], e:`Das ist die Flagge von ${f.name}. ${f.e}`, m:`${f.name}: ${f.e.split("")[0].replace(/\.$/,"")}.`});
+    a:[f.name, ...pick3(Object.values(FLAGS).map(x=>x.name).filter(n=>n!=="Rotes Kreuz"), f.name)], e:`Das ist die Flagge von ${f.name}. ${f.e}`, m:`${f.name}: ${f.e.split(/(?<=\.)\s/)[0].replace(/\.$/,"")}.`});
 });
 BILDFRAGEN.push({t:"bilder",l:2,img:"f:RK",s:"Rotes Kreuz",q:"Wofür steht dieses Zeichen?",a:["Das Rote Kreuz","Die Schweiz","Dänemark","Die Apotheke"],e:FLAGS.RK.e,m:"Das Rote Kreuz ist die umgekehrte Schweizer Fahne."});
 Object.keys(TIERNAMEN).forEach(k=>{
-  BILDFRAGEN.push({t:"bilder",l:1,img:"a:"+k,s:TIERNAMEN[k],q:"Welches Tier ist das?",a:[TIERNAMEN[k], ...pick3(Object.values(TIERNAMEN), TIERNAMEN[k])],e:TIERINFO[k],m:`Das ist ein${["Eule","Biene","Schildkröte"].includes(TIERNAMEN[k])?"e":""} ${TIERNAMEN[k]}.`});
+  BILDFRAGEN.push({t:"bilder",l:1,img:"a:"+k,s:TIERNAMEN[k],q:"Welches Tier ist das?",a:[TIERNAMEN[k], ...pick3(Object.values(TIERNAMEN), TIERNAMEN[k])],e:TIERINFO[k],m:(TIERINFO[k] ? TIERINFO[k].split(/(?<=\.)\s/)[0] : `Das ist ein${["Eule","Biene","Schildkröte"].includes(TIERNAMEN[k])?"e":""} ${TIERNAMEN[k]}.`)});
 });
 FRAGEN.push(...BILDFRAGEN);
 
@@ -4063,7 +4063,7 @@ function renderLive(){
         <input id="lvSuch" class="sel lvsuch" type="search" placeholder="🔎 z. B. Katzen, Römer, Alpen, Steuern …" autocomplete="off" value="${esc(S.liveSuch||"")}">
         <p class="lvtreffer" id="lvTreffer" aria-live="polite"></p>
         <p class="pick-lbl" id="lvStl">Stufe</p>
-        <div class="segs lvstufe" role="group" aria-labelledby="lvStl">${[[0,"🎲","Gemischt"],[1,"🌱","Entdecker"],[2,"🚀","Könner"],[3,"🏅","Profis"]].map(([v,e,l])=>`<button class="seg" type="button" data-lst="${v}" aria-pressed="${(S.liveStufe??0)===v}"><span class="sgi">${e}</span><span class="sgt">${l}</span></button>`).join("")}</div>
+        <div class="segs lvstufe" role="group" aria-labelledby="lvStl">${[[0,"img/qeels-icons/themen/zufall.webp?v=2","Gemischt"],[1,"img/qeels-icons/stufen/entdecker.webp","Entdecker"],[2,"img/qeels-icons/stufen/koenner.webp","Könner"],[3,"img/qeels-icons/stufen/profis.webp","Profis"]].map(([v,e,l])=>`<button class="seg" type="button" data-lst="${v}" aria-pressed="${(S.liveStufe??0)===v}"><span class="sgi"><img src="${e}" alt=""></span><span class="sgt">${l}</span></button>`).join("")}</div>
         <label class="pick-lbl" for="lvN">Anzahl Fragen</label>
         <div class="lvanzahl"><b id="lvNv">10</b><span>Fragen</span></div>
         <input type="range" id="lvN" class="lvslider" min="3" max="50" step="1" value="10" aria-describedby="lvNinfo">
@@ -4308,6 +4308,8 @@ function poolIdx(){
 }
 function pool(themaId){ const P = poolIdx(); if(themaId==="alle") return P.all; if(themaId==="geschichte") return GESCH_IDS.flatMap(x=>pool(x)); if(THEMA[themaId]?.kids) return THEMA[themaId].kids.flatMap(k=>pool(k)); if(themaId==="bilder") return P.bilder; if(themaId==="kt_alle") return P.kt; return P.map.get(themaId) || []; }
 function allCount(){ return FRAGEN.length + S.extra.length; }
+/* Für die Anzeige: solange nicht alle Stufen geladen sind (und für Suchmaschinen, die die Fragen nicht laden dürfen), die Gesamtzahl aus bibidx.js */
+function allCountAnzeige(){ const n = allCount(); try{ if(typeof FRAGEN_DA !== "undefined" && !FRAGEN_DA && window.EP_BIBIDX && EP_BIBIDX.n > n) return EP_BIBIDX.n; }catch(e){} return n; }
 const byL = (arr,l) => (l && l!==4) ? arr.filter(f=>f.l===l) : arr;
 function countThema(id,l){ const P = poolIdx(), k = id + "|" + (l||0); if(P.counts.has(k)) return P.counts.get(k); const n = id==="geschichte" ? GESCH_IDS.reduce((n,x)=>n+byL(pool(x),l).length,0) : byL(pool(id),l).length; P.counts.set(k, n); return n; }
 function countIds(ids,l){ return ids.reduce((n,x)=>n+countThema(x,l),0); }
@@ -4484,7 +4486,7 @@ function renderHome(){
         <h1 class="sr-only">easyplay</h1>
         <p class="catch slogan"><span>Spiel dich schlau!</span></p>
         <div class="kennzahlen kz2">
-          <div class="kzk kzk-fragen"><span class="kzicon">❓</span><span class="kztext"><b class="zaehler" data-ziel="${allCount()}">${allCount().toLocaleString("de-CH")}</b><span>Fragen zum Knobeln</span><em class="kzchips"><i>🌱</i><i>🚀</i><i>🏅</i> in 3 Stufen</em></span><i class="kzf a">✦</i><i class="kzf b">✧</i></div>
+          <div class="kzk kzk-fragen"><span class="kzicon">❓</span><span class="kztext"><b class="zaehler" data-ziel="${allCountAnzeige()}">${allCountAnzeige().toLocaleString("de-CH")}</b><span>Fragen zum Knobeln</span><em class="kzchips"><i>🌱</i><i>🚀</i><i>🏅</i> in 3 Stufen</em></span><i class="kzf a">✦</i><i class="kzf b">✧</i></div>
           <div class="kzk kzk-themen"><span class="kzicon">📚</span><span class="kztext"><b class="zaehler" data-ziel="${themen}">${themen}</b><span>spannende Themen</span><em class="kzchips"><i>🌍</i><i>🔬</i><i>🇨🇭</i><i>🚲</i> in 4 Bereichen</em></span><i class="kzf a">★</i><i class="kzf b">✦</i></div>
         </div>
 
@@ -4501,7 +4503,7 @@ function renderHome(){
           <button class="big zartikel" id="zufallArt" type="button"><span class="cicon wuerfel">🔮</span> Zufälliger Artikel</button>
         </div>
     </section>
-    <p class="label" id="bereiche"><span>Bereiche</span><small>${allCountL(S.stufe)} Fragen für ${stufeObj().name} · ${allCount()} insgesamt</small></p>
+    <p class="label" id="bereiche"><span>Bereiche</span><small>${allCountL(S.stufe)} Fragen für ${stufeObj().name} · ${allCountAnzeige()} insgesamt</small></p>
     <div class="bereiche">
       ${BEREICHE.map(b=>`<button class="bereich" type="button" data-b="${b.id}" style="--c:var(${b.c})">
         <span class="count-pill">${countBereich(b,S.stufe)} Fragen</span>
