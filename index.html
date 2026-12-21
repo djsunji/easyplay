@@ -75,7 +75,7 @@ html.ep-boot #epBoot{display:flex;position:fixed;inset:0;z-index:99999;flex-dire
 <link rel="preload" as="image" href="img/kinder.webp">
 <script>/* Versionsprüfung: Ist diese Seite älter als die veröffentlichte Version (alter Speicher, Browser-Cache,
    Homescreen-App), alles Alte löschen und einmal frisch laden. Höchstens einmal pro 10 Minuten. */
-window.EP_BUILD="ep-2026-12-21-01";
+window.EP_BUILD = "ep-2026-12-21-02";
 (function(){ try{
   if(window.claude || window.EP_NATIV || !/^https?:$/.test(location.protocol)){ window.__epVer="ok"; return; }   /* App (alles eingebaut) und Vorschau: keine Prüfung */
   /* Prüft, ob auf dem Server eine neuere Version liegt. Läuft beim Laden UND jedes Mal, wenn die Seite
@@ -5633,11 +5633,11 @@ function renderRegister(){
       ${!edit ? `${socialHTML().replace("oder weiter mit","Schnell registrieren mit")}<p class="trenner regtr"><span>oder mit deiner E-Mail-Adresse</span></p>` : ""}
       ${!edit && S.loginHinweis ? `<p class="loginhint">🔑 Auf diesem Gerät wurde noch kein Profil gefunden. Registriere dich einfach neu, es dauert nur einen Moment.</p>` : ""}
       <section class="regsek"><h3><span class="regnr">1</span>Über dich</h3>
-        <div class="namerow"><div><label for="pvor">Vorname</label>
+        <div class="namerow"><div><label for="pvor">Vorname oder Spitzname</label>
           <input type="text" id="pvor" maxlength="30" autocomplete="given-name" value="${esc(p?.vorname||"")}" placeholder="z. B. Lina"></div>
-          <div><label for="pnach">Nachname</label>
+          <div><label for="pnach">Nachname (freiwillig)</label>
           <input type="text" id="pnach" maxlength="30" autocomplete="family-name" value="${esc(p?.nachname||"")}" placeholder="z. B. Meier"></div></div>
-        <p class="help">Bitte deinen echten Namen angeben. In der Rangliste erscheinen dein Vorname und der erste Buchstabe deines Nachnamens, zum Beispiel «Lina M.».</p>
+        <p class="help">Du kannst deinen echten Namen oder einen Spitznamen angeben. In der Rangliste erscheinen der Vorname und, falls angegeben, der erste Buchstabe des Nachnamens, zum Beispiel «Lina M.».</p>
       </section>
       ${!edit ? `<section class="regsek"><h3><span class="regnr">2</span>Dein Zugang</h3>
         <label for="rMail">E-Mail-Adresse</label><input id="rMail" type="email" autocomplete="email" placeholder="name@beispiel.ch">
@@ -5682,8 +5682,8 @@ function renderRegister(){
     const clean=v=>v.trim().replace(/\s+/g," ");
     const vor=clean($("#pvor").value), nach=clean($("#pnach").value);
     const re=/^[\p{L}][\p{L}' \-]{1,29}$/u;
-    if(!re.test(vor)){ $("#err").textContent="Bitte gib deinen Vornamen ein (nur Buchstaben)."; return; }
-    if(!re.test(nach)){ $("#err").textContent="Bitte gib deinen Nachnamen ein (nur Buchstaben)."; return; }
+    if(!re.test(vor)){ $("#err").textContent="Bitte gib deinen Vornamen oder Spitznamen ein (nur Buchstaben)."; return; }
+    if(nach && !re.test(nach)){ $("#err").textContent="Beim Nachnamen bitte nur Buchstaben (oder leer lassen)."; return; }
     if(!kt){ $("#err").textContent="Bitte wähle deinen Wohnkanton."; return; }
     let mail="", pw="";
     if(!edit){
@@ -5693,7 +5693,7 @@ function renderRegister(){
       if(pw!==$("#rPw2").value){ $("#err").textContent="Die beiden Passwörter sind nicht gleich."; return; }
       if(!$("#rOk").checked){ $("#err").textContent="Bitte bestätige das Einverständnis."; return; }
     }
-    const name = `${vor} ${nach.charAt(0).toUpperCase()}.`;
+    const name = nach ? `${vor} ${nach.charAt(0).toUpperCase()}.` : vor;
     S.profil={ ...(p||{best:{},tests:0,erstellt:new Date().toISOString()}), name, vorname:vor, nachname:nach, avatar:av, stufe:S.stufe, kanton:kt };
     if(mail) S.profil.email=mail;
     if(!edit){
@@ -5754,8 +5754,8 @@ function regSchritte(){
   };
   const pruef=()=>{
     const err=$("#err"), re=/^[\p{L}][\p{L}' \-]{1,29}$/u, clean=v=>v.trim().replace(/\s+/g," ");
-    if(st===0){ if(!re.test(clean($("#pvor").value))){ err.textContent="Bitte gib deinen Vornamen ein (nur Buchstaben)."; $("#pvor").focus(); return false; }
-      if(!re.test(clean($("#pnach").value))){ err.textContent="Bitte gib deinen Nachnamen ein (nur Buchstaben)."; $("#pnach").focus(); return false; } }
+    if(st===0){ if(!re.test(clean($("#pvor").value))){ err.textContent="Bitte gib deinen Vornamen oder Spitznamen ein (nur Buchstaben)."; $("#pvor").focus(); return false; }
+      { const nv=clean($("#pnach").value); if(nv && !re.test(nv)){ err.textContent="Beim Nachnamen bitte nur Buchstaben (oder leer lassen)."; $("#pnach").focus(); return false; } } }
     if(st===1){ const m=$("#rMail").value.trim().toLowerCase(), pw=$("#rPw").value;
       if(!emailOk(m)){ err.textContent="Bitte gib eine gültige E-Mail-Adresse ein."; $("#rMail").focus(); return false; }
       if(pw.length<8){ err.textContent="Dein Passwort braucht mindestens 8 Zeichen."; $("#rPw").focus(); return false; }

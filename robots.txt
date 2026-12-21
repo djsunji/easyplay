@@ -77,6 +77,8 @@ Allow: /qeels-ch/
 Allow: /manifest.webmanifest
 Allow: /*.js$
 Allow: /*.css$
+Allow: /*.js?v=
+Allow: /*.css?v=
 Allow: /googlec3047e1f115d7fd6.html
 Allow: /BingSiteAuth.xml
 Allow: /ads.txt
